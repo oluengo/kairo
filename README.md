@@ -20,6 +20,8 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 - Referencias cruzadas entre bobinas y contactos.
 - Listado de bornas con conexiones, hilos y puentes.
 - Revisión de errores de dibujo.
+- Varios esquemas a la vez, en pestañas, y copia entre ellos.
+- Un proyecto JSON se abre en una pestaña nueva o se añade al esquema abierto.
 - Plantillas: arranque directo, inversor de giro, estrella-triángulo y dos bombas alternadas.
 - Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o inglés.
 - Exportación a PDF en A4 o A3, siempre con fondo claro.
