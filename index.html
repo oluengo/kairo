@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor de esquemas eléctricos</title>
+<meta name="claude:search" content="Editor de esquemas eléctricos de maniobra y potencia para móvil y ordenador, en castellano y catalán. Se colocan relés, contactos, pulsadores, señales, puentes y bornas con simbología IEC, se trazan cables de colores, hay plantillas (inversor, estrella-triángulo, bombas), revisión de errores, listado de bornas, cajetín con logo y exportación a PDF. Interfaz clara y minimalista con barra de iconos. Esquemes elèctrics, electrical schematic editor, CAD eléctrico.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12151f);--ink:light-dark(#12151f,#f0f2f8);--mut:light-dark(#5a6275,#a4adc2);--line:light-dark(#e4e7ef,#2a3042);--zone:light-dark(#f3f5fa,#1d2230);--ac:light-dark(#3155f5,#93a8ff);--on:light-dark(#fff,#10131c);--soft:light-dark(#e9edff,#252e52);--desk:light-dark(#edf0f6,#090b11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;display:grid;grid-template:auto auto minmax(0,1fr) minmax(0,44%)/minmax(0,1fr);overflow:hidden}
+body.min{grid-template-rows:auto auto minmax(0,1fr) auto}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--zone);font-weight:500;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:4px;padding:8px 12px 4px 16px}
+h1{font-size:18px;line-height:1.15;margin:0;flex:1;font-weight:600;letter-spacing:-.02em}
+header button{padding:0 11px;background:none}
+#lang{display:flex;background:var(--zone);border-radius:12px}#lang button{padding:0;width:40px;font-size:14px;color:var(--mut)}
+#lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+header #pdf{background:var(--ac);color:var(--on);font-weight:600;padding:0 16px}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 6px}
+#tabs button{flex:none;background:none;color:var(--mut);font-size:15px;padding:0 12px}
+#tabs [aria-pressed=true]{color:var(--ac);background:var(--soft)}
+</style>
+<header><h1>Esquemas</h1>
+<div id="lang"><button data-l="es" aria-label="Castellano">ES</button><button data-l="ca" aria-label="Català">CA</button></div>
+<button id="undo" aria-label="Deshacer"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10H8"/></svg></button>
+<button id="redo" aria-label="Rehacer"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h4"/></svg></button>
+<button id="pdf">PDF</button></header>
+<div id="tabs"></div>
+<style>
+#stage{position:relative;background:var(--desk);overflow:hidden}
+#cv{position:absolute;inset:10px 0 0;width:100%;height:calc(100% - 10px);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#zoom{position:absolute;right:12px;bottom:22px;display:flex;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px #10183028}
+#multi{position:absolute;left:12px;bottom:22px;display:flex;align-items:center;gap:7px;font-size:14px;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px #10183028;padding:0 14px}#multi[aria-pressed=true]{background:var(--ac);color:var(--on)}
+#zoom button{padding:0;width:44px;background:none;font-size:18px}#zoom #fit{width:auto;padding:0 6px;font-size:14px}
+#hint{display:flex;gap:8px;align-items:center;padding:10px 16px 0;flex:none}#hint span{flex:1;background:var(--soft);border-radius:12px;padding:11px 14px;font-size:14px}#hint button{background:var(--ac);color:var(--on)}
+</style>
+<div id="stage"><svg id="cv" preserveAspectRatio="xMidYMin meet" aria-label="Hoja del esquema"></svg>
+<button id="multi" aria-pressed="false"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2.4"><rect x="2" y="2" width="16" height="16" rx="3"/></svg>Varios</button><div id="zoom"><button id="zo" aria-label="Alejar">−</button><button id="fit">Ajustar</button><button id="zi" aria-label="Acercar">+</button></div></div>
+<style>
+aside{display:flex;flex-direction:column;background:var(--bg);border-radius:20px 20px 0 0;margin-top:-12px;position:relative;box-shadow:0 -6px 24px #1018301a}
+#modes{order:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 6px;border-top:1px solid var(--line);flex:none}
+#modes button{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 0;min-height:54px;background:none;font-size:13px;letter-spacing:-.01em;color:var(--mut)}
+#modes svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#modes [aria-pressed=true]{color:var(--ac)}
+#own{order:1;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;border-top:1px solid var(--line);flex:none;font-size:14px}#own>*{flex:none}#own [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.ck{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}.ck input{width:22px;min-height:22px;accent-color:var(--ac)}
+#chk{display:grid;gap:6px;margin-top:10px}#chk button{text-align:start;font-weight:400;font-size:15px;padding:9px 14px}#chk b{margin-inline-end:6px}.err b{color:light-dark(#c4242f,#ff9097)}.war b{color:light-dark(#9a5b00,#ffc266)}#p-file h2:not(:first-child){margin-top:22px}
+.min .p{display:none}
+.p{overflow:auto;padding:14px 16px 16px;flex:1}
+.p h2{font-size:17px;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
+#cats{display:flex;gap:6px;overflow-x:auto;margin:-14px -16px 0;padding:12px 16px 10px;position:sticky;top:-14px;background:var(--bg);z-index:1}
+#cats button{flex:none;font-size:14px;padding:0 14px;border-radius:22px}#cats [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.g button{padding:8px 4px;display:grid;justify-items:center;font-size:13px;line-height:1.15;align-content:space-between;min-height:94px;border-radius:14px;font-weight:400}
+.g svg{width:54px;height:48px}.g [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);align-content:end}
+input,select{width:100%;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:12px;background:var(--zone);color:var(--ink);font-size:16px}
+input:focus,select:focus{border-color:var(--ac);outline:0;background:var(--bg)}
+input[type=file]{padding:10px}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}[data-a=del],#delsh{color:light-dark(#c4242f,#ff9097)}
+.p p{margin:12px 0 0;font-size:14px;color:var(--mut);max-width:62ch}
+@media(min-width:900px){body,body.min{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 400px}header{grid-column:1/-1}#tabs{grid-column:1/-1;border-bottom:1px solid var(--line)}aside{border-radius:0;margin:0;box-shadow:none;border-left:1px solid var(--line)}#modes{order:0;border:0;border-bottom:1px solid var(--line)}.min .p{display:block}}
+</style>
+<aside>
+<div id="hint" hidden><span id="msg" role="status"></span><button id="done">Terminar</button></div>
+<div id="own" hidden></div>
+<div id="modes"><button data-m="sym"><svg><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>Símbolos</button><button data-m="wire"><svg><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5v12h5"/></svg>Cable</button><button data-m="link"><svg><circle cx="5" cy="16" r="2"/><circle cx="19" cy="16" r="2"/><path d="M5 14c0-9 14-9 14 0"/></svg>Puente</button><button data-m="prop"><svg><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Editar</button><button data-m="meta"><svg><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18M12 13v6"/></svg>Cajetín</button><button data-m="file"><svg><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Archivo</button></div>
+<div class="p" id="p-sym"><div id="cats"></div><div class="g" id="pal"></div></div>
+<div class="p" id="p-wire" hidden><div class="f"><label>Color del conductor<select id="wcol"></select></label><label>Sección (mm²)<input id="wsec" inputmode="decimal" placeholder="1,5"></label></div>
+<p>Toca el inicio y después el destino. El trazo termina solo al llegar a un borne o a otro cable. Para acabar en vacío, pulsa Terminar.</p></div>
+<div class="p" id="p-prop" hidden></div>
+<div class="p" id="p-meta" hidden><div class="f" id="mf"></div><div class="r"><button id="nologo">Quitar logo</button></div></div>
+<div class="p" id="p-file" hidden>
+<h2>Revisión</h2><div class="r" style="margin:0"><button id="rev">Revisar esquema</button><button id="num">Numerar hilos</button></div><div id="chk"></div>
+<h2>Plantillas</h2><div class="r" id="tpl" style="margin:0"></div><p>Sustituyen el esquema abierto y conservan empresa, logo y autor.</p>
+<h2>Hojas</h2><div class="f"><label>Nombre de la hoja<input id="shn"></label><label>Tamaño del PDF<select id="size"><option value="a4">A4 horizontal</option><option value="a3">A3 horizontal</option></select></label><label>Listado de bornas<select id="bor"></select></label></div>
+<div class="r"><button id="addsh">Añadir hoja</button><button id="delsh">Borrar hoja</button></div>
+<h2>Proyecto</h2><div class="r" style="margin:0"><button id="save">Guardar proyecto</button><button id="open">Abrir proyecto</button><button id="blank">Nuevo vacío</button></div>
+<input type="file" id="fopen" accept=".json,application/json" hidden>
+<p>El trabajo se guarda en este navegador. Usa Guardar proyecto para tener una copia o pasarlo a otro dispositivo.</p>
+<p>El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.</p></div>
+</aside>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL={negro:['Negro (fase / potencia)','#111111'],marron:['Marrón (fase)','#8a4b1f'],gris:['Gris (fase)','#7d838c'],azulc:['Azul claro (neutro)','#1f9be0'],pe:['Verde-amarillo (tierra)','#1c9a3c'],rojo:['Rojo (mando CA)','#d3202a'],azulo:['Azul oscuro (mando CC)','#15308f'],naranja:['Naranja (tensión externa)','#e8730c'],blanco:['Violeta','#7b35b5']};
+const LENS={'':['Sin color','none'],verde:['Verde','#8fe0a4'],rojo:['Rojo','#ff9a9a'],ambar:['Ámbar','#ffd06b'],azul:['Azul','#9cc8ff']};
+/* --- idioma: castellano es la clave, catalán la traducción --- */
+let LG='es';
+const CA={"Varios": "Diversos", "Revisión": "Revisió", "Revisar esquema": "Revisa l'esquema", "Plantillas": "Plantilles", "Sustituyen el esquema abierto y conservan empresa, logo y autor.": "Substitueixen l'esquema obert i conserven l'empresa, el logo i l'autor.", "Hojas": "Fulls", "Proyecto": "Projecte", "Listado de bornas": "Llistat de borns", "Incluir": "Inclou", "No incluir": "No incloguis", "Bornas": "Borns", "El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.": "L'exemple i les plantilles són orientatius. Un tècnic competent ha de revisar el disseny abans de muntar-lo.", "Arrastra un recuadro o toca elementos": "Arrossega un requadre o toca elements", "elementos seleccionados": "elements seleccionats", "Dar etiquetas nuevas a las copias": "Dona etiquetes noves a les còpies", "Copiar": "Copia", "Pegar": "Enganxa", "Seleccionar todo": "Selecciona-ho tot", "Arrastra cualquier elemento seleccionado para mover el grupo. Para copiar en otra hoja, pulsa Copiar, cambia de hoja y pulsa Pegar.": "Arrossega qualsevol element seleccionat per moure el grup. Per copiar-lo a un altre full, prem Copia, canvia de full i prem Enganxa.", "Copiado. Cambia de hoja y pulsa Pegar en Editar.": "Copiat. Canvia de full i prem Enganxa a Edita.", "Relé": "Relé", "Regletero": "Regleter", "nuevo": "nou", "Relé al que pertenece": "Relé al qual pertany", "Arrastra un tramo del cable para desplazarlo, o uno de sus extremos para conectarlo en otro sitio.": "Arrossega un tram del cable per desplaçar-lo, o un dels extrems per connectar-lo en un altre lloc.", "Plantilla cargada. Puedes volver atrás con Deshacer.": "Plantilla carregada. Pots tornar enrere amb Desfés.", "Conexión superior": "Connexió superior", "Conexión inferior": "Connexió inferior", "Hilo": "Fil", "Puente con": "Pont amb", "Error": "Error", "Aviso": "Avís", "hoja": "full", "Sin errores de dibujo.": "Sense errors de dibuix.", "Revisa etiquetas, bornes y conexiones. No comprueba si el circuito funciona ni si es seguro.": "Revisa etiquetes, borns i connexions. No comprova si el circuit funciona ni si és segur.", "bornes sin conectar": "borns sense connectar", "señal sin pareja": "senyal sense parella", "borna repetida": "born de regleter repetit", "Símbolo sin etiqueta": "Símbol sense etiqueta", "contacto sin bobina": "contacte sense bobina", "contacto sin relé térmico": "contacte sense relé tèrmic", "bobina sin contactos": "bobina sense contactes", "bobina repetida": "bobina repetida", "etiqueta repetida": "etiqueta repetida", "borne repetido": "born repetit", "Cable con un extremo suelto": "Cable amb un extrem solt", "Fase y neutro unidos (según colores)": "Fase i neutre units (segons els colors)", "Tierra unida a otro conductor (según colores)": "Terra unida a un altre conductor (segons els colors)", "Equipos": "Equips", "Boya de nivel NA": "Boia de nivell NA", "Boya de nivel NC": "Boia de nivell NC", "Sonda de nivel": "Sonda de nivell", "Variador": "Variador", "Arrancador suave": "Arrencador suau", "Relé de seguridad": "Relé de seguretat", "Relé de nivel": "Relé de nivell", "PLC 8E/6S": "PLC 8E/6S", "Toma de corriente": "Presa de corrent", "Motor 6 bornes": "Motor 6 borns", "Arranque directo": "Arrencada directa", "Inversor de giro": "Inversor de gir", "Estrella-triángulo": "Estrella-triangle", "Arranque estrella-triángulo": "Arrencada estrella-triangle", "Dos bombas alternadas": "Dues bombes alternades", "Motor de ejemplo": "Motor d'exemple", "Bombeo de ejemplo": "Bombament d'exemple", "Derecha": "Dreta", "Izquierda": "Esquerra", "Enclavamiento": "Enclavament", "Protección": "Protecció", "Línea": "Línia", "Triángulo": "Triangle", "Estrella": "Estrella", "Estrella 5-10 s": "Estrella 5-10 s", "Automático": "Automàtic", "Nivel marcha": "Nivell marxa", "Nivel alto": "Nivell alt", "Demanda": "Demanda", "Alternancia": "Alternança", "Térmico 1": "Tèrmic 1", "Térmico 2": "Tèrmic 2",
+'Esquemas':'Esquemes','Deshacer':'Desfés','Rehacer':'Refés','Hoja del esquema':"Full de l'esquema",'Terminar':'Acaba','Cancelar':'Cancel·la','Alejar':'Allunya','Acercar':'Apropa','Ajustar':'Ajusta','Símbolos':'Símbols','Cable':'Cable','Puente':'Pont','Editar':'Edita','Cajetín':'Caixetí','Archivo':'Fitxer',
+'Color del conductor':'Color del conductor','Sección (mm²)':'Secció (mm²)','Toca el inicio y después el destino. El trazo termina solo al llegar a un borne o a otro cable. Para acabar en vacío, pulsa Terminar.':"Toca l'inici i després la destinació. El traç s'acaba sol en arribar a un born o a un altre cable. Per acabar-lo sense connectar, prem Acaba.",
+'Quitar logo':'Treu el logo','Nombre de la hoja':'Nom del full','Tamaño del PDF':'Mida del PDF','A4 horizontal':'A4 horitzontal','A3 horizontal':'A3 horitzontal','Numerar hilos':'Numera els fils','Añadir hoja':'Afegeix un full','Borrar hoja':'Esborra el full','Guardar proyecto':'Desa el projecte','Abrir proyecto':'Obre un projecte','Nuevo vacío':'Nou en blanc','Cargar ejemplo':"Carrega l'exemple",
+'El trabajo se guarda en este navegador. Usa Guardar proyecto para tener una copia o pasarlo a otro dispositivo.':'La feina es desa en aquest navegador. Fes servir Desa el projecte per tenir-ne una còpia o passar-la a un altre dispositiu.','El esquema inicial es un ejemplo. Un técnico competente debe revisar el diseño antes de montarlo.':"L'esquema inicial és un exemple. Un tècnic competent ha de revisar el disseny abans de muntar-lo.",
+'Relés y contactos':'Relés i contactes','Relés completos y dobles':'Relés complets i dobles','Mando y señales':'Comandament i senyals','Bornas y conexiones':'Borns i connexions','Protección y potencia':'Protecció i potència',
+'Contacto NA':'Contacte NA','Contacto NC':'Contacte NC','Conmutado':'Commutat','Bobina':'Bobina','Relé temp. conexión':'Relé temp. connexió','Relé temp. desconexión':'Relé temp. desconnexió','NA temporizado':'NA temporitzat','NC temporizado':'NC temporitzat','Contactor 3P':'Contactor 3P','Relé completo 1 conm.':'Relé complet 1 comm.','Relé completo 2 conm.':'Relé complet 2 comm.','Relé completo 4 conm.':'Relé complet 4 comm.','Doble NA+NA':'Doble NA+NA','Doble NA+NC':'Doble NA+NC','Biestable (2 bobinas)':'Biestable (2 bobines)','Telerruptor':'Teleruptor',
+'Pulsador NA':'Polsador NA','Pulsador NC':'Polsador NC','Seta emergencia':"Bolet d'emergència",'Selector':'Selector','Final carrera NA':'Final de cursa NA','Final carrera NC':'Final de cursa NC','Detector NA':'Detector NA','Piloto':'Pilot','Zumbador':'Brunzidor','Electroválvula':'Electrovàlvula','Señal a otra hoja':'Senyal a un altre full','Borna':'Born','Tierra (PE)':'Terra (PE)','E/S de PLC':'E/S de PLC','Texto':'Text','Fusible':'Fusible','Magnetotérmico 1P':'Magnetotèrmic 1P','Magnetotérmico 2P':'Magnetotèrmic 2P','Magnetotérmico 3P':'Magnetotèrmic 3P','Diferencial 2P':'Diferencial 2P','Diferencial 4P':'Diferencial 4P','Relé térmico 3P':'Relé tèrmic 3P','Térmico NC 95-96':'Tèrmic NC 95-96','Térmico NA 97-98':'Tèrmic NA 97-98','Motor trifásico':'Motor trifàsic','Motor monofásico':'Motor monofàsic','Fuente CA/CC':'Font CA/CC','Transformador':'Transformador',
+'Negro (fase / potencia)':'Negre (fase / potència)','Marrón (fase)':'Marró (fase)','Gris (fase)':'Gris (fase)','Azul claro (neutro)':'Blau clar (neutre)','Verde-amarillo (tierra)':'Verd-groc (terra)','Rojo (mando CA)':'Vermell (comandament CA)','Azul oscuro (mando CC)':'Blau fosc (comandament CC)','Naranja (tensión externa)':'Taronja (tensió externa)','Violeta':'Violeta','Sin color':'Sense color','Verde':'Verd','Rojo':'Vermell','Ámbar':'Ambre','Azul':'Blau',
+'Empresa':'Empresa','Maniobra':'Maniobra','Proyecto / máquina':'Projecte / màquina','Cliente':'Client','Autor':'Autor','Revisado por':'Revisat per','Revisado':'Revisat','Fecha':'Data','Año':'Any','Tensión de potencia':'Tensió de potència','Tensión de mando':'Tensió de comandament','Nº de plano':'Núm. de plànol','Revisión':'Revisió','Nº de plano / revisión':'Núm. de plànol / revisió','Contenido':'Contingut','Hoja':'Full','Logo de empresa':"Logo de l'empresa",'Logo o sello (imagen)':'Logo o segell (imatge)','Aviso de uso interno':"Avís d'ús intern",'Sin aviso':'Sense avís','En castellano':'En castellà','En catalán':'En català','En los dos idiomas':'En tots dos idiomes',
+'Etiqueta':'Etiqueta','Función o descripción':'Funció o descripció','Bornes, separados por comas':'Borns, separats per comes','Color':'Color','Girar 90°':'Gira 90°','Duplicar':'Duplica','Borrar':'Esborra','Invertir esquina':'Inverteix la cantonada','Número de hilo':'Número de fil','Arrastra el símbolo seleccionado para moverlo. Sus cables lo siguen.':'Arrossega el símbol seleccionat per moure’l. Els cables el segueixen.','Toca un símbolo o un cable de la hoja para editarlo. Los círculos rosas marcan bornes sin conectar; no salen en el PDF.':'Toca un símbol o un cable del full per editar-lo. Els cercles roses marquen borns sense connectar; no surten al PDF.',
+'Toca el siguiente punto':'Toca el punt següent','Toca la hoja para colocar':'Toca el full per col·locar','Toca el punto de inicio':"Toca el punt d'inici",'No se pudo leer la imagen. Prueba con PNG o JPG.':"No s'ha pogut llegir la imatge. Prova-ho amb PNG o JPG.",'Debe quedar al menos una hoja.':'Hi ha d’haver com a mínim un full.','El archivo no es un proyecto válido.':'El fitxer no és un projecte vàlid.','La descarga no está disponible en esta vista. Abre la página completa en Claude.':'La baixada no està disponible en aquesta vista. Obre la pàgina completa a Claude.','Archivo listo':'Fitxer a punt','Esta app no puede guardar archivos. Abre la página en Chrome.':'Aquesta app no pot desar fitxers. Obre la pàgina a Chrome.','No se guardó el archivo. Puedes volver a intentarlo.':"No s'ha desat el fitxer. Pots tornar-ho a provar.",'Generando PDF…':"S'està generant el PDF…",'Falta cargar el generador de PDF. Revisa la conexión y recarga.':'No s’ha carregat el generador de PDF. Revisa la connexió i torna a carregar la pàgina.','No se pudo generar el PDF.':"No s'ha pogut generar el PDF.",
+'Potencia':'Potència','Mando':'Comandament','Guardamotor':'Guardamotor','Bomba':'Bomba','Fuente':'Font','Nivel':'Nivell','Relé nivel':'Relé nivell','Emergencia':'Emergència','Paro':'Atur','Marcha':'Marxa','Térmico':'Tèrmic','Arranque directo de motor con enclavamiento':'Arrencada directa de motor amb enclavament','Bomba de ejemplo':"Bomba d'exemple",'230 V CA / 24 V CC':'230 V CA / 24 V CC'};
+const tr=s=>LG=='ca'?CA[s]??s:s,AV={es:'SOLO PARA USO INTERNO',ca:'NOMÉS PER A ÚS INTERN'};
+const fixed=[];{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(n.data.trim()&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#lang'))fixed.push([n,n.data.trim()])}
+const aria=[...document.querySelectorAll('[aria-label]')].filter(e=>!e.closest('#lang')).map(e=>[e,e.getAttribute('aria-label')]);
+/* --- símbolos: coordenadas en mm, origen en el primer borne --- */
+const l=(a,b,c,d,x='')=>`<path d="M${a} ${b}L${c} ${d}" ${x}/>`,D='stroke-dasharray="1 .7"';
+const no=(x=0,e=15)=>l(x,0,x,5)+l(x,10,x-2.8,4.8)+l(x,10,x,e);
+const nc=(x=0,e=15)=>`<path d="M${x} 0V5H${x+2.6}"/>`+l(x,10,x+2.2,4.2)+l(x,10,x,e);
+const T=(x,y,s,z=3)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-family="helvetica" fill="currentColor" stroke="none">${s}</text>`;
+const act={push:'<path d="M-5 5.9H-6V8.9H-5"/>',sel:'<path d="M-5 5.9H-6V8.9H-7"/>',emg:'<path d="M-6 5.2A2.4 2.4 0 0 0 -6 9.6Z" fill="currentColor"/>',th:'<path d="M-6 5.4V6.6H-7.6V8.2H-6V9.4"/>',prox:'<path d="M-7.6 7.4L-6 5.8L-4.4 7.4L-6 9Z"/>'};
+const bar=(n,k)=>l(n?-1.4:1.1,7.4,k=='prox'?-4.4:-6,7.4,D)+act[k];
+const mcb=x=>l(x,0,x,5)+l(x-1,4,x+1,6)+l(x+1,4,x-1,6)+l(x,10,x-2.8,4.8)+`<path d="M${x} 10V11.5H${x+1.8}V14H${x}V15A1.2 1.2 0 0 1 ${x} 17.4V20"/>`;
+const V=(a='',b='',h=15)=>[[0,0,a],[0,h,b]],N=(n,h,f=i=>[2*i+1,2*i+2])=>[...Array(n).keys()].flatMap(i=>[[i*10,0,f(i)[0]],[i*10,h,f(i)[1]]]);
+const xs=n=>[0,10,20,30].slice(0,n),tie=n=>n>1?l(-1.4,7.4,(n-1)*10-1.4,7.4,D):'';
+const rcd=n=>xs(n).map(x=>no(x,20)).join('')+tie(n)+`<ellipse cx="${(n-1)*5}" cy="15" rx="${(n-1)*5+2.5}" ry="1.6"/><path d="M${-2.5} 15H-5V7.4H-1.4" ${D}/>`;
+const coil=x=>l(0,0,0,5)+`<rect x="-5" y="5" width="10" height="5"/>`+l(0,10,0,15)+x,CB=[-5,0,5,15],AB=[-7,0,3,15];
+const co=x=>`<path d="M${x-5} 0V5H${x-1.5}M${x+5} 0V5H${x+2}M${x} 10L${x-2.6} 4.2M${x} 10V15"/>`;
+const rel=n=>{const k=[...Array(n).keys()],e=n*15;return{n:`Relé completo ${n} conm.`,g:'Relés completos y dobles',p:'KA',h:coil('')+k.map(i=>co(15+i*15)).join('')+l(5,7.4,e-1.2,7.4,D),pins:[[0,0,'A1'],[0,15,'A2'],...k.flatMap(i=>[[15+i*15,15,`${i+1}1`],[10+i*15,0,`${i+1}2`],[20+i*15,0,`${i+1}4`]])],b:[-5,0,e+5,15],k:1,m:n}};
+const S={
+kno:{n:'Contacto NA',g:'Relés y contactos',p:'KM',h:no(),pins:V('13','14'),b:[-3,0,1,15],c:'NA'},
+knc:{n:'Contacto NC',g:'Relés y contactos',p:'KM',h:nc(),pins:V('11','12'),b:[-1,0,3,15],c:'NC'},
+kco:{n:'Conmutado',g:'Relés y contactos',p:'KA',h:'<path d="M-5 0V5H-1.5M5 0V5H2M0 10L-2.6 4.2M0 10V15"/>',pins:[[0,15,'11'],[-5,0,'12'],[5,0,'14']],b:[-5,0,5,15],c:'CO'},
+coil:{n:'Bobina',g:'Relés y contactos',p:'KM',h:coil(''),pins:V('A1','A2'),b:CB,k:1},
+ton:{n:'Relé temp. conexión',g:'Relés y contactos',p:'KT',h:coil('<path d="M-5 5L-8 5V10H-5M-8 5L-5 10M-5 5L-8 10"/>'),pins:V('A1','A2'),b:[-8,0,5,15],k:1},
+tof:{n:'Relé temp. desconexión',g:'Relés y contactos',p:'KT',h:coil('<rect x="-8" y="5" width="3" height="5" fill="currentColor"/>'),pins:V('A1','A2'),b:[-8,0,5,15],k:1},
+tno:{n:'NA temporizado',g:'Relés y contactos',p:'KT',h:no()+'<path d="M-1.6 7H-5M-1.2 7.8H-5M-4.2 5.4A2.4 2.4 0 0 0 -4.2 9.4"/>',pins:V('17','18'),b:[-6,0,1,15],c:'NA',t:1},
+tnc:{n:'NC temporizado',g:'Relés y contactos',p:'KT',h:nc()+'<path d="M1.2 7H-5M.9 7.8H-5M-4.2 5.4A2.4 2.4 0 0 0 -4.2 9.4"/>',pins:V('15','16'),b:[-6,0,3,15],c:'NC',t:1},
+r1:rel(1),r2:rel(2),r4:rel(4),
+dnn:{n:'Doble NA+NA',g:'Relés completos y dobles',p:'KA',h:no()+no(10)+l(-1.4,7.4,8.6,7.4,D),pins:[[0,0,'13'],[0,15,'14'],[10,0,'23'],[10,15,'24']],b:[-3,0,11,15],c:'NA+NA',m:2},
+dnc:{n:'Doble NA+NC',g:'Relés completos y dobles',p:'KA',h:no()+nc(10)+l(-1.4,7.4,11.1,7.4,D),pins:[[0,0,'13'],[0,15,'14'],[10,0,'21'],[10,15,'22']],b:[-3,0,13,15],c:'NA+NC',m:2},
+bi:{n:'Biestable (2 bobinas)',g:'Relés completos y dobles',p:'KA',h:coil(T(0,8.6,'S'))+l(15,0,15,5)+'<rect x="10" y="5" width="10" height="5"/>'+l(15,10,15,15)+T(15,8.6,'R')+l(5,7.5,10,7.5,D),pins:[[0,0,'A1'],[0,15,'A2'],[15,0,'B1'],[15,15,'B2']],b:[-5,0,20,15],k:1},
+tele:{n:'Telerruptor',g:'Relés completos y dobles',p:'K',h:coil('<path d="M-3 8.8H-1V6.2H1V8.8H3"/>')+no(15)+l(5,7.4,13.6,7.4,D),pins:[[0,0,'A1'],[0,15,'A2'],[15,0,'1'],[15,15,'2']],b:[-5,0,16,15],k:1,m:1},
+k3:{n:'Contactor 3P',g:'Relés y contactos',p:'KM',h:xs(3).map(x=>no(x)+`<path d="M${x} 2.6A1.2 1.2 0 0 0 ${x} 5"/>`).join('')+tie(3),pins:N(3,15),b:[-3,0,21,15],c:'3P'},
+pno:{n:'Pulsador NA',g:'Mando y señales',p:'S',h:no()+bar(1,'push'),pins:V('3','4'),b:AB},
+pnc:{n:'Pulsador NC',g:'Mando y señales',p:'S',h:nc()+bar(0,'push'),pins:V('1','2'),b:AB},
+emg:{n:'Seta emergencia',g:'Mando y señales',p:'S',h:nc()+bar(0,'emg'),pins:V('1','2'),b:[-9,0,3,15]},
+sno:{n:'Selector',g:'Mando y señales',p:'S',h:no()+bar(1,'sel'),pins:V('3','4'),b:AB},
+fcno:{n:'Final carrera NA',g:'Mando y señales',p:'B',h:no()+'<path d="M-2.8 4.8L-4.2 7L-1.4 7.4"/>',pins:V('3','4'),b:[-5,0,1,15]},
+fcnc:{n:'Final carrera NC',g:'Mando y señales',p:'B',h:nc()+'<path d="M2.2 4.2L3.4 6.8L1.1 7.2"/>',pins:V('1','2'),b:[-1,0,4,15]},
+prox:{n:'Detector NA',g:'Mando y señales',p:'B',h:no()+bar(1,'prox'),pins:V('3','4'),b:[-8,0,1,15]},
+lamp:{n:'Piloto',g:'Mando y señales',p:'H',h:l(0,0,0,4.5)+'<circle cx="0" cy="7.5" r="3" fill="LENS"/>'+l(-2.1,5.4,2.1,9.6)+l(2.1,5.4,-2.1,9.6)+l(0,10.5,0,15),pins:V('X1','X2'),b:[-3,0,3,15]},
+buz:{n:'Zumbador',g:'Mando y señales',p:'P',h:l(0,0,0,5)+'<path d="M0 5V6H-1M0 15V9H-1M-1 4.5V10.5A3 3 0 0 1 -1 4.5Z"/>',pins:V('1','2'),b:[-5,0,1,15]},
+ev:{n:'Electroválvula',g:'Mando y señales',p:'Y',h:coil('<path d="M-5 7.5H-7M-7 5.5L-9 9.5H-5L-7 5.5"/>'),pins:V('A1','A2'),b:[-9,0,5,15]},
+niv:{n:'Boya de nivel NA',g:'Mando y señales',p:'B',h:no()+l(-1.4,7.4,-5,7.4,D)+'<circle cx="-6.2" cy="7.4" r="1.3"/><path d="M-8.5 10Q-7.4 9-6.2 10T-4 10"/>',pins:V('3','4'),b:[-8.5,0,1,15]},
+nivc:{n:'Boya de nivel NC',g:'Mando y señales',p:'B',h:nc()+l(1.1,7.4,-5,7.4,D)+'<circle cx="-6.2" cy="7.4" r="1.3"/><path d="M-8.5 10Q-7.4 9-6.2 10T-4 10"/>',pins:V('1','2'),b:[-8.5,0,3,15]},
+son:{n:'Sonda de nivel',g:'Mando y señales',p:'B',h:l(0,0,0,12)+l(0,5,0,12,'stroke-width="1"')+'<path d="M-4 9Q-3 8-2 9T0 9T2 9T4 9"/>',pins:[[0,0,'']],b:[-4,0,4,12]},
+vfd:{n:'Variador',g:'Equipos',p:'U',h:xs(3).map(x=>l(x,0,x,5)+l(x,30,x,35)).join('')+'<rect x="-5" y="5" width="30" height="25"/>'+l(-5,30,25,5)+T(2,13,'~',7)+T(17,27,'~',7)+[10,15,20,25].map(y=>l(25,y,30,y)).join(''),pins:[[0,0,'L1'],[10,0,'L2'],[20,0,'L3'],[0,35,'U'],[10,35,'V'],[20,35,'W'],[30,10,'24V'],[30,15,'DI1'],[30,20,'AI1'],[30,25,'COM']],b:[-5,0,30,35],q:1},
+ss:{n:'Arrancador suave',g:'Equipos',p:'U',h:xs(3).map(x=>l(x,0,x,5)+l(x,25,x,30)).join('')+'<rect x="-5" y="5" width="30" height="20"/><path d="M2 20H5L14 10H18"/>'+l(25,10,30,10)+l(25,20,30,20),pins:[[0,0,'1L1'],[10,0,'3L2'],[20,0,'5L3'],[0,30,'2T1'],[10,30,'4T2'],[20,30,'6T3'],[30,10,'ST'],[30,20,'COM']],b:[-5,0,30,30],q:1},
+sr:{n:'Relé de seguridad',g:'Equipos',p:'KS',h:'<rect x="-5" y="5" width="80" height="15"/>'+[0,10,20,30,40,50].map(x=>l(x,0,x,5)).join('')+l(0,20,0,25)+[60,70].map(x=>l(x,0,x,10)+l(x,15,x-2.8,9.8)+l(x,15,x,25)).join('')+l(58.6,12.4,68.6,12.4,D)+T(24,14.5,'SAFETY',4),pins:[[0,0,'A1'],[10,0,'S11'],[20,0,'S12'],[30,0,'S21'],[40,0,'S22'],[50,0,'S34'],[0,25,'A2'],[60,0,'13'],[70,0,'23'],[60,25,'14'],[70,25,'24']],b:[-5,0,75,25],q:1},
+rn:{n:'Relé de nivel',g:'Equipos',p:'KN',h:'<rect x="-5" y="5" width="60" height="15"/>'+[0,10,20,30].map(x=>l(x,0,x,5)).join('')+l(0,20,0,25)+'<path d="M40 0V9H43.5M50 0V9H47M45 14L42.4 8.2M45 14V25"/><path d="M12 13Q14 11 16 13T20 13T24 13T28 13"/>',pins:[[0,0,'A1'],[10,0,'MIN'],[20,0,'MAX'],[30,0,'C'],[40,0,'12'],[50,0,'14'],[0,25,'A2'],[45,25,'11']],b:[-5,0,55,25],q:1},
+plc:{n:'PLC 8E/6S',g:'Equipos',p:'A',h:'<rect x="-5" y="5" width="100" height="20"/>'+[...Array(10).keys()].map(i=>l(i*10,0,i*10,5)).join('')+[...Array(7).keys()].map(i=>l(i*10,25,i*10,30)).join('')+T(45,17,'PLC',6),pins:[[0,0,'L+'],[10,0,'M'],...[0,1,2,3,4,5,6,7].map(i=>[20+i*10,0,'I0.'+i]),[0,30,'1L'],...[0,1,2,3,4,5].map(i=>[10+i*10,30,'Q0.'+i])],b:[-5,0,95,30],q:1},
+toma:{n:'Toma de corriente',g:'Equipos',p:'XS',h:l(0,0,0,5)+l(10,0,10,5)+l(20,0,20,5)+'<rect x="-4" y="5" width="28" height="11" rx="2"/><circle cx="0" cy="9.5" r="1.4"/><circle cx="10" cy="9.5" r="1.4"/><path d="M17.5 9.5H22.5M20 5V9.5"/>',pins:[[0,0,'L'],[10,0,'N'],[20,0,'PE']],b:[-4,0,24,16]},
+m6:{n:'Motor 6 bornes',g:'Protección y potencia',p:'M',h:'<circle cx="10" cy="15" r="9"/><path d="M0 0V6L3.6 8.6M10 0V6M20 0V6L16.4 8.6M0 30V24L3.6 21.4M10 30V24M20 30V24L16.4 21.4M19 15H25"/>'+T(10,15,'M',5)+T(10,20,'3~',4),pins:[[0,0,'U1'],[10,0,'V1'],[20,0,'W1'],[0,30,'W2'],[10,30,'U2'],[20,30,'V2'],[25,15,'PE']],b:[0,0,25,30]},
+sig:{n:'Señal a otra hoja',g:'Bornas y conexiones',p:'SEÑAL',h:'<path d="M0 -1.6L4 0L0 1.6Z" fill="currentColor"/>',pins:[[0,0,'']],b:[0,-2,4,2]},
+x:{n:'Borna',g:'Bornas y conexiones',p:'X',h:l(0,0,0,1.4)+'<circle cx="0" cy="2.5" r="1.1"/>'+l(0,3.6,0,5),pins:[[0,0,'1'],[0,5,'']],b:[-1.2,0,1.2,5]},
+pe:{n:'Tierra (PE)',g:'Bornas y conexiones',p:'PE',h:l(0,0,0,4)+l(-3,4,3,4)+l(-2,5.2,2,5.2)+l(-1,6.4,1,6.4),pins:[[0,0,'']],b:[-3,0,3,7]},
+io:{n:'E/S de PLC',g:'Bornas y conexiones',p:'I0.',h:l(0,0,0,5)+'<rect x="-6" y="5" width="12" height="8"/>'+T(0,10,'PLC'),pins:[[0,0,'']],b:[-6,0,6,13]},
+txt:{n:'Texto',g:'Bornas y conexiones',p:'Texto',h:'',pins:[],b:[0,-3,14,1]},
+fu:{n:'Fusible',g:'Protección y potencia',p:'F',h:l(0,0,0,15)+'<rect x="-1.5" y="4" width="3" height="7"/>',pins:V('1','2'),b:[-2,0,2,15]},
+q1:{n:'Magnetotérmico 1P',g:'Protección y potencia',p:'Q',h:mcb(0),pins:N(1,20),b:[-3,0,2,20]},
+q2:{n:'Magnetotérmico 2P',g:'Protección y potencia',p:'Q',h:xs(2).map(mcb).join('')+tie(2),pins:N(2,20),b:[-3,0,12,20]},
+q3:{n:'Magnetotérmico 3P',g:'Protección y potencia',p:'Q',h:xs(3).map(mcb).join('')+tie(3),pins:N(3,20),b:[-3,0,22,20]},
+d2:{n:'Diferencial 2P',g:'Protección y potencia',p:'Q',h:rcd(2),pins:N(2,20),b:[-5,0,13,20]},
+d4:{n:'Diferencial 4P',g:'Protección y potencia',p:'Q',h:rcd(4),pins:N(4,20),b:[-5,0,33,20]},
+fr:{n:'Relé térmico 3P',g:'Protección y potencia',p:'FR',h:'<rect x="-3" y="4" width="26" height="7"/>'+xs(3).map(x=>`<path d="M${x} 0V5.5H${x+1.8}V9.5H${x}V15"/>`).join(''),pins:N(3,15),b:[-3,0,23,15]},
+frnc:{n:'Térmico NC 95-96',g:'Protección y potencia',p:'FR',h:nc()+bar(0,'th'),pins:V('95','96'),b:[-8,0,3,15]},
+frno:{n:'Térmico NA 97-98',g:'Protección y potencia',p:'FR',h:no()+bar(1,'th'),pins:V('97','98'),b:[-8,0,1,15]},
+m3:{n:'Motor trifásico',g:'Protección y potencia',p:'M',h:'<circle cx="10" cy="15" r="9"/><path d="M0 0V6L3.6 8.6M10 0V6M20 0V6L16.4 8.6M19 15H25"/>'+T(10,15,'M',5)+T(10,20,'3~',4),pins:[[0,0,'U'],[10,0,'V'],[20,0,'W'],[25,15,'PE']],b:[0,0,25,24]},
+m1:{n:'Motor monofásico',g:'Protección y potencia',p:'M',h:'<circle cx="5" cy="13" r="7"/><path d="M0 0V8.1M10 0V8.1"/>'+T(5,13,'M',4.5)+T(5,17.5,'1~',3.5),pins:[[0,0,'L'],[10,0,'N']],b:[-2,0,12,20]},
+ps:{n:'Fuente CA/CC',g:'Protección y potencia',p:'G',h:l(0,0,0,5)+l(10,0,10,5)+'<rect x="-5" y="5" width="20" height="15"/>'+l(-5,20,15,5)+T(0,11,'~',6)+T(10,18,'=',6)+l(0,20,0,25)+l(10,20,10,25),pins:[[0,0,'L'],[10,0,'N'],[0,25,'+'],[10,25,'-']],b:[-5,0,15,25]},
+tr:{n:'Transformador',g:'Protección y potencia',p:'T',h:'<circle cx="5" cy="9.5" r="4.5"/><circle cx="5" cy="15.5" r="4.5"/><path d="M0 0V8L.7 8.2M10 0V8L9.3 8.2M0 25V17L.7 16.8M10 25V17L9.3 16.8"/>',pins:[[0,0,'1'],[10,0,'2'],[0,25,'3'],[10,25,'4']],b:[0,0,10,25]}
+};
+const MF=[['empresa','Empresa'],['maniobra','Maniobra'],['proyecto','Proyecto / máquina'],['cliente','Cliente'],['autor','Autor'],['revisado','Revisado por'],['fecha','Fecha','date'],['anio','Año'],['potencia','Tensión de potencia'],['mando','Tensión de mando'],['plano','Nº de plano'],['rev','Revisión']];
+let st,cur=0,sel=null,mode='sym',tool=null,wire=null,grp=new Set(),multi=false,mq=null,pv=-1,own=null,un=[],re=[],view={x:0,y:0,w:297,h:210},uid=1;
+const id=()=>'e'+(uid++),sh=()=>st.sheets[cur],rot=(p,x,y)=>{const r=(p.r||0)/90;return r==1?[-y,x]:r==2?[-x,-y]:r==3?[y,-x]:[x,y]};
+const pins=p=>S[p.t].pins.map((q,i)=>{const[a,b]=rot(p,q[0],q[1]);return[p.x+a,p.y+b,p.n?.[i]??q[2]]});
+const box=p=>{const b=S[p.t].b,a=rot(p,b[0],b[1]),c=rot(p,b[2],b[3]);return[p.x+Math.min(a[0],c[0]),p.y+Math.min(a[1],c[1]),p.x+Math.max(a[0],c[0]),p.y+Math.max(a[1],c[1])]};
+const onSeg=(p,a,b)=>(a[0]==b[0]&&p[0]==a[0]&&p[1]>=Math.min(a[1],b[1])&&p[1]<=Math.max(a[1],b[1]))||(a[1]==b[1]&&p[1]==a[1]&&p[0]>=Math.min(a[0],b[0])&&p[0]<=Math.max(a[0],b[0]));
+const onWire=(p,w)=>w.p.some((a,i)=>i&&onSeg(p,w.p[i-1],a)),same=(a,b)=>a[0]==b[0]&&a[1]==b[1],ends=w=>[w.p[0],w.p.at(-1)];
+function demo(){
+ const P=(t,x,y,g,o={})=>({id:id(),t,x,y,g,...o}),W=(c,...p)=>({id:id(),c,p}),B=(...p)=>({id:id(),c:'azulc',k:1,p});
+ const a=[P('x',40,20,'X0',{n:['L1','']}),P('x',50,20,'',{n:['L2','']}),P('x',60,20,'',{n:['L3','']}),P('x',70,20,'',{n:['N','']}),P('x',80,20,'',{n:['PE','']}),
+ P('q3',40,45,'Q1',{d:'Guardamotor'}),P('k3',40,75,'KM1'),P('fr',40,100,'FR1'),P('x',40,120,'X1',{n:['1','']}),P('x',50,120,'',{n:['2','']}),P('x',60,120,'',{n:['3','']}),P('m3',40,130,'M1',{d:'Bomba'}),
+ P('q2',150,45,'Q3',{d:'Fuente'}),P('ps',150,75,'G1',{d:'24 V CC'}),P('sig',215,30,'N'),P('sig',215,40,'L'),P('prox',205,115,'B1',{d:'Nivel'}),P('coil',205,135,'KA1',{d:'Relé nivel'})];
+ const aw=[W('marron',[40,25],[40,45]),W('negro',[50,25],[50,45]),W('gris',[60,25],[60,45]),W('azulc',[70,25],[70,30],[160,30],[160,45]),W('pe',[80,25],[80,145],[65,145]),W('marron',[40,40],[150,40],[150,45]),W('azulc',[160,30],[215,30]),W('marron',[150,40],[215,40]),
+ ...[40,50,60].flatMap((x,i)=>[[65,75],[90,100],[115,120],[125,130]].map(q=>W(['marron','negro','gris'][i],[x,q[0]],[x,q[1]]))),
+ W('marron',[150,65],[150,75]),W('azulc',[160,65],[160,75]),W('azulo',[150,100],[150,105],[205,105],[205,115]),W('azulo',[205,130],[205,135]),W('azulo',[160,100],[160,155],[205,155],[205,150])];
+ const b=[P('sig',25,25,'L',{r:180}),P('sig',25,155,'N',{r:180}),P('q1',50,25,'Q2',{d:'Mando'}),P('frnc',50,50,'FR1'),P('emg',50,70,'S0',{d:'Emergencia'}),P('pnc',50,90,'S1',{d:'Paro'}),P('pno',50,110,'S2',{d:'Marcha'}),P('kno',80,110,'KM1'),P('coil',50,135,'KM1',{d:'Bomba'}),
+ P('kno',140,60,'KM1',{n:['23','24']}),P('knc',170,60,'KM1',{n:['31','32']}),P('frno',205,60,'FR1'),P('kno',240,60,'KA1'),
+ ...[[140,'4','8','H1','verde','Marcha'],[170,'5','9','H2','rojo','Paro'],[205,'6','10','H3','ambar','Térmico'],[240,'7','11','H4','azul','Nivel']].flatMap(q=>[P('x',q[0],90,'X1',{n:[q[1],'']}),P('lamp',q[0],110,q[3],{l:q[4],d:q[5]}),P('x',q[0],135,'X1',{n:[q[2],'']})])];
+ const c='rojo',bw=[W(c,[25,25],[50,25]),W(c,[50,45],[50,50]),W(c,[50,65],[50,70]),W(c,[50,85],[50,90]),W(c,[50,105],[50,110]),W(c,[50,110],[80,110]),W(c,[50,125],[50,135]),W(c,[80,125],[80,130],[50,130]),W('azulc',[50,150],[50,155]),W('azulc',[25,155],[140,155],[140,140]),
+ W(c,[50,45],[140,45],[140,60]),W(c,[140,45],[170,45],[170,60]),W(c,[170,45],[205,45],[205,60]),W(c,[205,45],[240,45],[240,60]),
+ ...[140,170,205,240].flatMap(x=>[W(c,[x,75],[x,90]),W(c,[x,95],[x,110]),W('azulc',[x,125],[x,135])]),B([140,140],[170,140]),B([170,140],[205,140]),B([205,140],[240,140])];
+ for(const p of[...a,...b])if(p.d)p.d=tr(p.d);
+ const n=new Date(),d=[n.getFullYear(),String(n.getMonth()+1).padStart(2,0),String(n.getDate()).padStart(2,0)];
+ return{meta:{empresa:'',lang:LG,aviso:'',bornas:'1',maniobra:tr('Arranque directo de motor con enclavamiento'),proyecto:tr('Bomba de ejemplo'),cliente:'',autor:'',revisado:'',fecha:d.join('-'),anio:String(d[0]),potencia:'3x400 V + N 50 Hz',mando:'230 V CA / 24 V CC',plano:'E-001',rev:'0',logo:''},sheets:[{n:tr('Potencia'),parts:a,wires:aw},{n:tr('Mando'),parts:b,wires:bw}]};
+}
+/* --- plantillas: mismas coordenadas y reglas que el ejemplo --- */
+const P=(t,x,y,g,o={})=>({id:id(),t,x,y,g,...o}),W=(c,...p)=>({id:id(),c,p}),FC=['marron','negro','gris'];
+const metaDe=(m,z,p,c)=>{const n=new Date(),d=[n.getFullYear(),String(n.getMonth()+1).padStart(2,0),String(n.getDate()).padStart(2,0)];return{lang:LG,aviso:'',bornas:'1',empresa:'',cliente:'',autor:'',revisado:'',logo:'',maniobra:tr(m),proyecto:tr(p),fecha:d.join('-'),anio:String(d[0]),potencia:'3x400 V + N 50 Hz',mando:'230 V CA',plano:z,rev:'0'}};
+const X0=()=>['L1','L2','L3','N','PE'].map((n,i)=>P('x',40+i*10,20,'X0',{n:[n,'']}));
+const v3=(x,a,b)=>[0,1,2].map(i=>W(FC[i],[x+i*10,a],[x+i*10,b]));
+/* cadena de seguridad común: magnetotérmico, térmicos/emergencia/paro en serie; deja la línea en y=45 */
+function base(serie,xr,xn){
+ const a=[P('sig',25,25,'L',{r:180}),P('sig',25,155,'N',{r:180}),P('q1',50,25,'Q2',{d:'Mando'})],w=[W('rojo',[25,25],[50,25])];let y=45;
+ for(const[t,g,d]of serie){w.push(W('rojo',[50,y],[50,y+5]));a.push(P(t,50,y+5,g,{d}));y+=20}
+ w.push(W('rojo',[50,y],[50,y+5],[75,y+5],[75,45],[xr,45]),W('azulc',[25,155],[xn,155],[xn,150]));return[a,w]}
+const TPL={
+directo:['Arranque directo',()=>demo()],
+inversor:['Inversor de giro',()=>{
+ const a=[...X0(),P('q3',40,35,'Q1',{d:'Guardamotor'}),P('k3',40,75,'KM1',{d:'Derecha'}),P('k3',110,75,'KM2',{d:'Izquierda'}),P('fr',40,110,'FR1'),...[1,2,3].map(i=>P('x',30+i*10,130,'X1',{n:[String(i),'']})),P('m3',40,140,'M1'),P('sig',150,30,'L'),P('sig',150,40,'N')];
+ const w=[...v3(40,25,35),...v3(40,55,75),...v3(40,90,110),...v3(40,125,130),...v3(40,135,140),W('marron',[40,30],[150,30]),W('azulc',[70,25],[70,40],[150,40]),W('pe',[80,25],[80,155],[65,155]),
+ ...[0,1,2].map(i=>W(FC[i],[40+i*10,60+i*5],[110+i*10,60+i*5],[110+i*10,75])),
+ W('gris',[110,90],[110,95],[60,95]),W('negro',[120,90],[120,100],[50,100]),W('marron',[130,90],[130,105],[40,105])];
+ const[b,u]=base([['frnc','FR1'],['emg','S0','Emergencia'],['pnc','S1','Paro']],170,170),r='rojo';
+ [[105,'S2','Derecha','KM1','KM2'],[170,'S3','Izquierda','KM2','KM1']].forEach(([x,s,d,k,o])=>{b.push(P('pno',x,50,s,{d}),P('kno',x+25,50,k,{n:['13','14']}),P('knc',x,90,o,{n:['21','22'],d:'Enclavamiento'}),P('coil',x,135,k,{d}));
+ u.push(W(r,[x,45],[x,50]),W(r,[x,45],[x+25,45],[x+25,50]),W(r,[x,65],[x,90]),W(r,[x+25,65],[x+25,70],[x,70]),W(r,[x,105],[x,135]))});u.push(W('azulc',[105,150],[105,155]));
+ return mk('Inversor de giro','E-002','Motor de ejemplo',[a,w],[b,u])}],
+estrella:['Estrella-triángulo',()=>{
+ const a=[...X0(),P('q3',40,35,'Q1',{d:'Protección'}),P('k3',40,75,'KM1',{d:'Línea'}),P('k3',110,75,'KM2',{d:'Triángulo'}),P('k3',170,115,'KM3',{d:'Estrella'}),P('fr',40,95,'FR1'),P('m6',40,115,'M1'),P('sig',150,30,'L'),P('sig',150,40,'N')];
+ const w=[...v3(40,25,35),...v3(40,55,75),...v3(40,90,95),...v3(40,110,115),W('marron',[40,30],[150,30]),W('azulc',[70,25],[70,40],[150,40]),W('pe',[80,25],[80,130],[65,130]),
+ ...[0,1,2].map(i=>W(FC[i],[40+i*10,60+i*5],[110+i*10,60+i*5],[110+i*10,75])),
+ ...[0,1,2].map(i=>W(FC[i],[110+i*10,90],[110+i*10,150+i*5],[40+i*10,150+i*5],[40+i*10,145])),
+ ...[0,1,2].map(i=>W(FC[i],[110+i*10,100+i*5],[170+i*10,100+i*5],[170+i*10,115])),W('negro',[170,130],[170,135],[190,135],[190,130]),W('negro',[180,130],[180,135])];
+ const[b,u]=base([['frnc','FR1'],['emg','S0','Emergencia'],['pnc','S1','Paro']],105,235),r='rojo';
+ b.push(P('pno',105,50,'S2',{d:'Marcha'}),P('kno',130,50,'KM1',{n:['13','14']}),P('coil',105,135,'KM1',{d:'Línea'}),P('ton',145,135,'KT1',{d:'Estrella 5-10 s'}),
+ P('tnc',190,75,'KT1',{n:['15','16']}),P('knc',190,100,'KM2',{n:['21','22']}),P('coil',190,135,'KM3',{d:'Estrella'}),P('tno',235,75,'KT1',{n:['27','28']}),P('knc',235,100,'KM3',{n:['21','22']}),P('coil',235,135,'KM2',{d:'Triángulo'}));
+ u.push(W(r,[105,45],[105,50]),W(r,[105,45],[130,45],[130,50]),W(r,[105,65],[105,135]),W(r,[130,65],[130,70]),W(r,[105,70],[130,70]),W(r,[130,70],[145,70],[145,135]),W(r,[145,70],[190,70],[190,75]),W(r,[190,70],[235,70],[235,75]),
+ ...[190,235].flatMap(x=>[W(r,[x,90],[x,100]),W(r,[x,115],[x,135])]),...[105,145,190].map(x=>W('azulc',[x,150],[x,155])));
+ return mk('Arranque estrella-triángulo','E-003','Motor de ejemplo',[a,w],[b,u])}],
+bombas:['Dos bombas alternadas',()=>{
+ const a=[...X0(),P('sig',200,30,'L'),P('sig',200,45,'N')],w=[W('azulc',[70,25],[70,45],[200,45]),W('pe',[80,25],[80,150],[65,150]),W('pe',[80,150],[80,165],[170,165],[170,150],[155,150])];
+ [[40,1,1],[130,2,4]].forEach(([x,i,n])=>{a.push(P('q3',x,50,'Q'+(i==1?1:3),{d:'Guardamotor'}),P('k3',x,80,'KM'+i),P('fr',x,105,'FR'+i),...[0,1,2].map(j=>P('x',x+j*10,125,'X1',{n:[String(n+j),'']})),P('m3',x,135,'M'+i,{d:'Bomba '+i}));w.push(...v3(x,70,80),...v3(x,95,105),...v3(x,120,125),...v3(x,130,135))});
+ w.push(...v3(40,25,50),...[0,1,2].map(i=>W(FC[i],[40+i*10,30+i*5],[130+i*10,30+i*5],[130+i*10,50])),W('marron',[150-20,30],[200,30]));
+ const r='rojo',[b,u]=base([['emg','S0','Emergencia'],['sno','S1','Automático']],240,210);
+ b.push(P('sig',240,45,'LM'),P('niv',100,50,'B1',{d:'Nivel marcha'}),P('coil',100,135,'KA1',{d:'Demanda'}),P('niv',135,50,'B2',{d:'Nivel alto'}),P('coil',135,135,'KA2',{d:'Nivel alto'}),P('kno',170,50,'KA1',{n:['13','14']}),P('ton',170,135,'KT1',{d:'1 s'}),P('kno',210,50,'KA1',{n:['23','24']}),P('tnc',210,80,'KT1',{n:['15','16']}),P('coil',210,135,'K1',{d:'Telerruptor'}));
+ u.push(...[100,135,170,210].map(x=>W(r,[x,45],[x,50])),...[100,135,170].flatMap(x=>[W(r,[x,65],[x,135]),W('azulc',[x,150],[x,155])]),W(r,[210,65],[210,80]),W(r,[210,95],[210,135]));
+ const c=[P('sig',25,45,'LM',{r:180}),P('sig',25,155,'N',{r:180}),P('tno',90,50,'KT1',{n:['27','28']}),P('kco',90,85,'K1',{r:180,n:['11','12','14'],d:'Alternancia'}),P('kno',60,50,'KA2',{n:['13','14']}),P('kno',150,50,'KA2',{n:['23','24']})],
+ z=[W(r,[25,45],[60,45],[60,50]),W(r,[60,45],[90,45],[90,50]),W(r,[90,45],[150,45],[150,50]),W(r,[150,45],[195,45],[195,50]),W(r,[195,45],[235,45],[235,50]),W(r,[90,65],[90,70]),W(r,[60,65],[60,100]),W(r,[150,65],[150,100]),W(r,[85,85],[85,90],[60,90]),W(r,[95,85],[95,90],[150,90]),W('azulc',[25,155],[235,155],[235,150]),...[60,150,195].map(x=>W('azulc',[x,150],[x,155]))];
+ [[60,1],[150,2]].forEach(([x,i])=>{c.push(P('frnc',x,100,'FR'+i),P('coil',x,135,'KM'+i,{d:'Bomba '+i}));z.push(W(r,[x,115],[x,135]))});
+ [[195,1],[235,2]].forEach(([x,i])=>{c.push(P('frno',x,50,'FR'+i),P('lamp',x,135,'H'+i,{l:'rojo',d:'Térmico '+i}));z.push(W(r,[x,65],[x,135]))});
+ return mk('Dos bombas alternadas','E-004','Bombeo de ejemplo',[a,w],[b,u],[c,z])}]
+};
+function mk(m,z,p,...hs){hs.forEach(h=>h[0].forEach(q=>{if(q.d)q.d=tr(q.d)}));return{meta:metaDe(m,z,p),sheets:hs.map(([parts,wires],i)=>({n:tr(i?'Mando':'Potencia')+(i&&hs.length>2?' '+i:''),parts,wires}))}}
+/* --- redes eléctricas: agrupa cables unidos --- */
+function nets(bySheet){
+ const it=st.sheets.flatMap(s=>s.wires.map(w=>({s,w}))),f=it.map((_,i)=>i),F=i=>f[i]==i?i:f[i]=F(f[i]);
+ it.forEach((a,i)=>it.forEach((b,j)=>{if(j>i&&a.s==b.s&&(ends(a.w).some(p=>onWire(p,b.w))||ends(b.w).some(p=>onWire(p,a.w))))f[F(j)]=F(i)}));
+ const join=ps=>{const k=ps.flatMap(([s,p])=>it.flatMap((a,i)=>a.s==s&&onWire(p,a.w)?[i]:[]));k.forEach(i=>f[F(i)]=F(k[0]))},g={};
+ st.sheets.forEach(s=>s.parts.forEach(p=>{const q=pins(p);if(p.t=='sig')(g[p.g]??=[]).push([s,q[0]]);if(p.t=='x')join(q.map(v=>[s,v]))}));
+ Object.values(g).forEach(join);return{it,F}
+}
+function number(){const{it,F}=nets(),m={};let n=1;it.forEach((a,i)=>{if(a.w.c=='pe')m[F(i)]='PE'});it.forEach((a,i)=>a.w.num=m[F(i)]??=String(n++))}
+/* --- contactos y su relé --- */
+const isC=p=>!!S[p.t].c&&p.t!='k3',isF=p=>p.t=='frnc'||p.t=='frno',allP=()=>st.sheets.flatMap(s=>s.parts),uniq=a=>[...new Set(a.filter(Boolean))];
+const byId=p=>+p.id.slice(1);
+function owners(t){const q=S[t],a=allP().sort((x,y)=>byId(y)-byId(x));
+ return uniq(a.filter(p=>isF({t})?p.t=='fr':t=='x'?p.t=='x':t=='k3'?S[p.t].k:q.t?/^(ton|tof)$/.test(p.t):S[p.t].k).map(p=>p.g))}
+function freePins(t,g,skip){const d=S[t];if(!d.c||t=='k3')return null;
+ const used=new Set(allP().filter(p=>!skip?.has(p)&&p.g==g&&(isC(p)||S[p.t].m)).flatMap(p=>pins(p).map(q=>/^(\d+)\d$/.exec(q[2])?.[1])).filter(Boolean).map(Number)),m=d.m||1;
+ let n=1;while([...Array(m).keys()].some(i=>used.has(n+i)))n++;return d.pins.map(q=>String(n-1+ +q[2][0])+q[2].slice(-1))}
+const freeX=(g,skip)=>String(Math.max(0,...allP().filter(q=>q.t=='x'&&!skip?.has(q)&&q.g==g).map(q=>parseInt(q.n?.[0])||0))+1);
+const nextTag=(pre,extra=[])=>pre+(Math.max(0,...[...allP().map(p=>p.g),...extra].filter(g=>g?.startsWith(pre)&&/^\d+$/.test(g.slice(pre.length))).map(g=>+g.slice(pre.length)))+1);
+/* --- mover: los cables conectados siguen a lo que se mueve --- */
+function pull(w,A,B,dx,dy){
+ const n=w.p.length-1;if(A&&B)return{...w,p:w.p.map(v=>[v[0]+dx,v[1]+dy])};if(!A&&!B)return structuredClone(w);
+ const q=structuredClone(w.p),sh1=(i,k)=>{const a=w.p[i],b=w.p[k],vert=a[0]==b[0];q[i]=[a[0]+dx,a[1]+dy];if(k!=0&&k!=n)q[k]=vert?[q[i][0],q[k][1]]:[q[k][0],q[i][1]]};
+ if(A)sh1(0,1);if(B)sh1(n,n-1);const r=[];
+ q.forEach((v,i)=>{const a=q[i-1];if(a&&a[0]!=v[0]&&a[1]!=v[1]){if(w.p[0][0]==w.p[1][0]){const y=Math.round((a[1]+v[1])/10)*5;r.push([a[0],y],[v[0],y])}else{const x=Math.round((a[0]+v[0])/10)*5;r.push([x,a[1]],[x,v[1]])}}r.push(v)});
+ const c=clean(r);return{...w,p:c.length>1?c:[c[0],c[0]]}}
+const nearOn=(p,w)=>{let b=w.p[0],m=1e9;w.p.slice(1).forEach((v,i)=>{const a=w.p[i],q=[0,1].map(k=>Math.min(Math.max(p[k],Math.min(a[k],v[k])),Math.max(a[k],v[k]))),d=Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1]);if(d<m){m=d;b=q}});return b};
+function reattach(bs){const s=sh(),old=Object.fromEntries(bs.wires.map(w=>[w.id,w])),fix=s.parts.flatMap(pins);
+ for(let k=0;k<5;k++){let ch=0;s.wires=s.wires.map(w=>{const o=old[w.id];if(!o)return w;[0,-1].forEach(e=>{const was=o.p.at(e),now=w.p.at(e);if(!same(was,now)||fix.some(f=>same(f,now)))return;
+  const hs=bs.wires.filter(h=>h.id!=w.id&&onWire(was,h));if(!hs.length)return;const cur=hs.map(h=>s.wires.find(x=>x.id==h.id)).filter(Boolean);if(!cur.length||cur.some(h=>onWire(now,h)))return;
+  const q=nearOn(now,cur[0]);w=pull(w,e==0,e==-1,q[0]-now[0],q[1]-now[1]);ch=1});return w});if(!ch)break}
+ s.wires=s.wires.filter(w=>w.p.length>1&&!same(w.p[0],w.p.at(-1))||w.p.length>2)}
+function move(ids,dx,dy,bs){const s=sh(),mv=bs.parts.filter(p=>ids.has(p.id)).flatMap(pins),rest=bs.parts.filter(p=>!ids.has(p.id)).flatMap(pins);
+ s.parts.forEach(p=>{if(ids.has(p.id)){const o=bs.parts.find(x=>x.id==p.id);p.x=o.x+dx;p.y=o.y+dy}});
+ s.wires=bs.wires.map(w=>{const[a,b]=ends(w),hit=v=>!rest.some(r=>same(r,v))&&(ids.has(w.id)||mv.some(r=>same(r,v)));return pull(w,hit(a),hit(b),dx,dy)});reattach(bs)}
+/* arrastrar un tramo o un extremo de cable */
+function dragWire(id0,at,dx,dy,bs){const s=sh(),o=bs.wires.find(w=>w.id==id0),n=o.p.length-1,i0=s.wires.findIndex(w=>w.id==id0);let w=structuredClone(o);
+ const e=[0,n].find(i=>Math.hypot(o.p[i][0]-at[0],o.p[i][1]-at[1])<3);
+ if(e!=null){const q=near([o.p[e][0]+dx,o.p[e][1]+dy]);w=pull(o,e==0,e==n,q[0]-o.p[e][0],q[1]-o.p[e][1])}
+ else{let k=1,m=1e9;for(let i=1;i<=n;i++){const q=nearOn(at,{p:[o.p[i-1],o.p[i]]}),d=Math.hypot(q[0]-at[0],q[1]-at[1]);if(d<m){m=d;k=i}}
+  const a=o.p[k-1],b=o.p[k],D2=a[0]==b[0]?[dx,0]:[0,dy],mvp=v=>[v[0]+D2[0],v[1]+D2[1]];
+  const tied=v=>bs.parts.some(p=>pins(p).some(q=>same(q,v)))||bs.wires.some(x=>x.id!=id0&&onWire(v,x));
+  w.p=clean([...o.p.slice(0,k-1),...(k==1&&tied(a)?[a]:[]),mvp(a),mvp(b),...(k==n&&tied(b)?[b]:[]),...o.p.slice(k+1)])}
+ s.wires=structuredClone(bs.wires);if(w.p.length>1)s.wires[i0]=w;reattach(bs)}
+/* --- copiar y pegar --- */
+let clip=null;
+const picked=()=>{const s=sh();return{parts:s.parts.filter(p=>grp.has(p.id)),wires:s.wires.filter(w=>grp.has(w.id))}};
+function paste(c,dx,dy){
+ const ren=$('ren')?.checked??true,map={},made=[],skip=new Set(),inn=structuredClone(c),fresh=[];
+ if(ren)for(const p of inn.parts){const d=S[p.t],m=/^(\D+)\d+$/.exec(p.g||'');if(!m||['txt','sig','pe','x','io'].includes(p.t))continue;
+  const master=q=>!isC(q)&&!isF(q);if(master(p)&&!map[p.g]){map[p.g]=nextTag(m[1],made);made.push(map[p.g])}}
+ const s=sh();for(const p of inn.parts){const old=p.g,in2=!!map[old];p.id=id();p.x+=dx;p.y+=dy;if(in2)p.g=map[old];else if(ren&&isC(p))p.n=freePins(p.t,p.g);if(ren&&p.t=='x'&&p.g&&/^\d+$/.test(p.n?.[0]))p.n=[freeX(p.g),''];s.parts.push(p);fresh.push(p.id)}
+ for(const w of inn.wires){w.id=id();w.p=w.p.map(v=>[v[0]+dx,v[1]+dy]);delete w.num;s.wires.push(w);fresh.push(w.id)}
+ grp=new Set(fresh);sel=null}
+function duplicate(){const c=picked(),bs=c.parts.map(box),xs2=[...bs.flatMap(b=>[b[0],b[2]]),...c.wires.flatMap(w=>w.p.map(v=>v[0]))],a=Math.min(...xs2),b=Math.max(...xs2),dx=Math.ceil((b-a+15)/5)*5;edit(()=>b+dx<285?paste(c,dx,0):paste(c,10,10))}
+/* --- listado de bornas --- */
+const strip=(s,p)=>p.g||s.parts.filter(q=>q.t=='x'&&q.g&&q.y==p.y&&q.x<p.x).sort((a,b)=>b.x-a.x)[0]?.g||'X';
+function terminals(){const out=[];st.sheets.forEach((s,i)=>s.parts.filter(p=>p.t=='x').forEach(p=>{
+  const reach=(v,k)=>{const ws=s.wires.filter(w=>!!w.k==k),got=new Set(),pts=[v];for(let j=0;j<pts.length;j++)ws.forEach(w=>{if(got.has(w))return;if(onWire(pts[j],w)||ends(w).some(e=>same(e,pts[j]))){got.add(w);pts.push(...ends(w));ws.forEach(z=>{if(!got.has(z)&&ends(z).some(e=>onWire(e,w)))pts.push(...ends(z))})}});
+   const all=[...got],dest=[];s.parts.forEach(q=>{if(q!=p)pins(q).forEach(z=>{if(same(z,v)||all.some(w=>onWire(z,w)))dest.push([q,z])})});return[all,dest]};
+  const q=pins(p),nm=([d,z])=>d.t=='x'?strip(s,d)+':'+pins(d)[0][2]:d.t=='sig'?'> '+d.g:d.g+(z[2]?':'+z[2]:''),side=v=>{const[w,d]=reach(v,false);return{d:uniq(d.map(nm)).join(', '),n:uniq(w.map(x=>x.num)).join(', '),w}},a=side(q[0]),b=side(q[1]),w=[...a.w,...b.w];
+  out.push({s:strip(s,p),b:String(q[0][2]),a,z:b,c:uniq(w.map(x=>tr(COL[x.c]?.[0]||'').split(' (')[0])).join(', '),m:uniq(w.map(x=>x.sec)).join(', '),k:uniq([...reach(q[0],true)[1],...reach(q[1],true)[1]].filter(d=>d[0].t=='x').map(d=>pins(d[0])[0][2])).join(', '),r:ref(i,p)})}));
+ return out.sort((x,y)=>x.s.localeCompare(y.s,'es',{numeric:true})||(/^\d+$/.test(x.b)&&/^\d+$/.test(y.b)?x.b-y.b:0))}
+const ROWS=23,listN=()=>st.meta.bornas=='0'?0:Math.ceil(allP().filter(p=>p.t=='x').length/ROWS),pages=()=>st.sheets.length+listN();
+function listPage(k){const T0=terminals().slice(k*ROWS,k*ROWS+ROWS),cs=[['Borna',24,r=>r.s+':'+r.b],['Conexión superior',66,r=>r.a.d],['Hilo',15,r=>r.a.n],['Conexión inferior',66,r=>r.z.d],['Hilo',15,r=>r.z.n],['Color',36,r=>r.c],['mm²',12,r=>r.m],['Puente con',25,r=>r.k],['Hoja',18,r=>'/'+r.r]];
+ const o=[frame(st.sheets.length+k,tr('Listado de bornas'))];let x=10;o.push('<rect x="10" y="17" width="277" height="7" fill="#eef1f8"/>');
+ T0.forEach((r,i)=>o.push(`<path d="M10 ${30+i*6}H287" stroke="#d9dde8" stroke-width=".2"/>`));
+ cs.forEach(([h,w,f],j)=>{o.push(t(x+2,21.7,tr(h),2.5,BO));T0.forEach((r,i)=>{const v=f(r)||'-';o.push(t(x+2,28.2+i*6,v,Math.min(2.7,(w-3)/(v.length*.55)),j?'':BO))});x+=w});return o.join('')}
+/* --- revisión --- */
+function check(){const R=[],add=(e,i,p,k,x='')=>R.push({e,i,p:p?.id,m:(p?.g?p.g+': ':'')+tr(k)+(x?' '+x:'')});
+ const all=st.sheets.flatMap((s,i)=>s.parts.map(p=>({s,i,p}))),tags={},pn={},xt={};
+ all.forEach(({s,i,p})=>{const d=S[p.t],q=pins(p),open=q.filter(v=>!s.wires.some(w=>onWire(v,w))&&!s.parts.some(z=>z!=p&&pins(z).some(u=>same(u,v))));
+  const need=p.t=='x'?open.length==2?open:[]:d.q?open.length==q.length?open:[]:open;if(need.length)add(0,i,p,'bornes sin conectar',need.map(v=>v[2]).filter(Boolean).join(', '));
+  if(p.t=='txt'||p.t=='pe')return;
+  if(p.t=='sig'){if(all.filter(o=>o.p.t=='sig'&&o.p.g==p.g).length<2)add(1,i,p,'señal sin pareja');return}
+  if(p.t=='x'){const k=strip(s,p)+':'+q[0][2];if(xt[k])add(1,i,p,'borna repetida',q[0][2]);xt[k]=1;return}
+  if(!p.g)return add(1,i,p,'Símbolo sin etiqueta');
+  if((isC(p)||p.t=='k3')&&!all.some(o=>S[o.p.t].k&&o.p.g==p.g))add(1,i,p,'contacto sin bobina');
+  if(isF(p)&&!all.some(o=>o.p.t=='fr'&&o.p.g==p.g))add(1,i,p,'contacto sin relé térmico');
+  if(d.k&&p.t!='tele'&&!d.m&&!all.some(o=>S[o.p.t].c&&o.p.g==p.g))add(0,i,p,'bobina sin contactos');
+  const sw=/^(p|s|f)n[oc]$|^emg$|^fcn|^niv/.test(p.t);
+  if(!isC(p)&&!isF(p)&&p.t!='k3'&&!sw){if(tags[p.g])add(1,i,p,d.k?'bobina repetida':'etiqueta repetida');tags[p.g]=1}
+  if(isC(p)||isF(p)||sw||d.m)q.forEach(v=>{const k=p.g+' '+v[2];if(v[2]&&pn[k])add(1,i,p,'borne repetido',v[2]);pn[k]=1})});
+ st.sheets.forEach((s,i)=>{const ps=s.parts.flatMap(pins);s.wires.forEach(w=>ends(w).forEach(e=>{if(!ps.some(v=>same(v,e))&&!s.wires.some(z=>z!=w&&onWire(e,z)))R.push({e:0,i,p:w.id,m:tr('Cable con un extremo suelto')+(w.num?' ('+w.num+')':'')})}))});
+ const{it,F}=nets(),g={};it.forEach((a,i)=>(g[F(i)]??=[]).push(a));
+ Object.values(g).forEach(n=>{const c=new Set(n.map(a=>a.w.c)),i=st.sheets.indexOf(n[0].s),f=['negro','marron','gris','rojo'].some(k=>c.has(k)),bad=c.has('azulc')&&f?'Fase y neutro unidos (según colores)':c.has('pe')&&c.size>1?'Tierra unida a otro conductor (según colores)':'';if(bad)R.push({e:1,i,p:n[0].w.id,m:tr(bad)+(n[0].w.num?' ('+n[0].w.num+')':'')})});
+ return R.sort((a,b)=>b.e-a.e)}
+let rep=null;
+function report(){rep=check();$('chk').innerHTML=(rep.length?rep.map((r,i)=>`<button data-r="${i}" class="${r.e?'err':'war'}"><b>${tr(r.e?'Error':'Aviso')}</b> ${esc(r.m)} · ${tr('hoja')} ${r.i+1}</button>`).join(''):`<p>${tr('Sin errores de dibujo.')}</p>`)+`<p>${tr('Revisa etiquetas, bornes y conexiones. No comprueba si el circuito funciona ni si es seguro.')}</p>`}
+const colOf=x=>Math.min(8,Math.max(1,Math.floor((x-10)/34.625)+1)),ref=(i,p)=>`${i+1}.${colOf(p.x)}`;
+const t=(x,y,s,z=2.6,o='')=>`<text x="${x}" y="${y}" font-size="${z}" font-family="helvetica" fill="#111111" ${o}>${esc(s)}</text>`,MID='text-anchor="middle"',END='text-anchor="end"',BO='font-weight="bold"';
+const LAB='fill-opacity=".62"';
+function frame(i,nm){
+ const m=st.meta,o=['<rect x="0" y="0" width="297" height="210" fill="#ffffff"/><rect x="10" y="10" width="277" height="5" fill="#eef1f8"/><g fill="none" stroke="#c3cad9" stroke-width=".25"><path d="M10 15H287M70 173V200M170 173V200M70 183H170M70 191.5H170M170 181.3H287M170 190.6H287M210 173V200M250 173V200"/>'];
+ for(let c=1;c<8;c++)o.push(`<path d="M${10+c*34.625} 10V15"/>`);
+ o.push('</g><rect x="10" y="10" width="277" height="190" fill="none" stroke="#12151f" stroke-width=".35"/><rect x="10" y="171.6" width="277" height=".9" fill="#3155f5"/>');
+ for(let c=0;c<8;c++)o.push(t(27.3+c*34.625,13.5,c+1,2.6,MID+' '+LAB));
+ const cell=(x,y,w,lb,v,z=3.2,b='')=>{v=String(v||'');o.push(t(x+1.8,y+3.3,tr(lb),1.9,LAB),t(x+1.8,y+(z>3.5?8.9:7.4),v,Math.min(z,(w-4)/(v.length*.56||1)),b))};
+ if(m.logo)o.push(`<image href="${esc(m.logo)}" x="12" y="174.5" width="56" height="17" preserveAspectRatio="xMidYMid meet"/>`);
+ else if(!m.empresa)o.push(t(40,187.5,tr('Logo de empresa'),2.8,MID+' fill-opacity=".45"'));
+ const e=m.empresa||'';o.push(t(40,m.logo?196.7:188,e,Math.min(m.logo?3.6:6,56/(e.length*.58||1)),MID+' '+BO));
+ cell(70,172,100,'Maniobra',m.maniobra,4.4,BO);cell(70,183,100,'Proyecto / máquina',m.proyecto);cell(70,191.5,100,'Cliente',m.cliente);
+ cell(170,172,40,'Autor',m.autor);cell(210,172,40,'Revisado',m.revisado);cell(250,172,37,'Fecha',(m.fecha||'').split('-').reverse().join('/'));
+ cell(170,181.3,40,'Tensión de potencia',m.potencia);cell(210,181.3,40,'Tensión de mando',m.mando);cell(250,181.3,37,'Año',m.anio);
+ cell(170,190.6,40,'Nº de plano / revisión',[m.plano,m.rev&&'Rev. '+m.rev].filter(Boolean).join('  '));cell(210,190.6,40,'Contenido',nm||st.sheets[i].n);cell(250,190.6,37,'Hoja',`${i+1} de ${pages()}`,3.2,BO);
+ const av=m.aviso=='both'?AV.es+'  ·  '+AV.ca:m.aviso=='es'||m.aviso=='ca'?AV[m.aviso]:'';
+ if(av){const w=av.length*2.25+10;o.push(`<rect x="${148.5-w/2}" y="201.4" width="${w}" height="5.4" rx="2.7" fill="#fdecec"/><text x="148.5" y="205.2" font-size="3" font-family="helvetica" font-weight="bold" text-anchor="middle" fill="#c4242f">${av}</text>`)}
+ return o.join('');
+}
+const path=q=>'M'+q.map(a=>a.join(' ')).join('L');
+function wires(s,ed){
+ const o=[],seen={},long=w=>w.p.slice(1).map((b,i)=>[Math.abs(b[0]-w.p[i][0])+Math.abs(b[1]-w.p[i][1]),w.p[i],b]).sort((a,b)=>b[0]-a[0])[0];
+ for(const w of s.wires){const c=COL[w.c]?.[1]||'#111111',d=path(w.p),on=ed&&(sel==w.id||grp.has(w.id));
+  if(on)o.push(`<path d="${d}" fill="none" stroke="#3155f5" stroke-opacity=".3" stroke-width="3"/>`);
+  o.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w.k?1.1:.5}"/>`);
+  if(w.c=='pe')o.push(`<path d="${d}" fill="none" stroke="#f5d400" stroke-width=".5" stroke-dasharray="1.6 1.6"/>`);
+  if(w.k)ends(w).forEach(p=>o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="1.1" fill="${c}"/>`));
+  if(ed)o.push(`<path d="${d}" data-id="${w.id}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4" pointer-events="stroke"/>`)}
+ [...s.wires].sort((a,b)=>long(b)[0]-long(a)[0]).forEach(w=>{const[len,a,b]=long(w);if(w.k||!(w.num||w.sec)||(len<=10&&seen[w.num]))return;seen[w.num]=1;const cr=s.wires.filter(z=>z!=w),fr=[.5,.35,.65,.22,.78].find(f=>{const m=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],h=a[1]==b[1];return!cr.some(z=>z.p.slice(1).some((q,i)=>{const u=z.p[i];return h?Math.min(u[0],q[0])<m[0]+2.5&&Math.max(u[0],q[0])>m[0]-2.5&&Math.min(u[1],q[1])<m[1]&&Math.max(u[1],q[1])>m[1]-3:Math.min(u[1],q[1])<m[1]+1.6&&Math.max(u[1],q[1])>m[1]-1.6&&Math.min(u[0],q[0])<m[0]+4&&Math.max(u[0],q[0])>m[0]}))})??.5,x=a[0]+(b[0]-a[0])*fr,y=a[1]+(b[1]-a[1])*fr,v=[w.num,w.sec&&w.sec+' mm²'].filter(Boolean).join(' · '),c=`fill="${COL[w.c]?.[1]}"`;
+  o.push(`<text font-family="helvetica" font-size="2.3" ${c} ${a[1]==b[1]?`x="${x}" y="${y-.8}" ${MID}`:`x="${x+.8}" y="${y+.8}"`}>${esc(v)}</text>`)});
+ const pt={};s.wires.filter(w=>!w.k).forEach(w=>ends(w).forEach(p=>pt[p]=(pt[p]||0)+1));s.parts.forEach(p=>pins(p).forEach(q=>{const k=q[0]+','+q[1];if(pt[k])pt[k]++}));
+ for(const k in pt){const p=k.split(',').map(Number),mid=s.wires.some(w=>!w.k&&onWire(p,w)&&!ends(w).some(e=>same(e,p)));if(pt[k]>2||mid)o.push(`<circle cx="${p[0]}" cy="${p[1]}" r=".9" fill="#111111"/>`)}
+ return o.join('');
+}
+function refs(i,p){
+ if(!p.g)return[];const all=st.sheets.flatMap((s,j)=>s.parts.filter(q=>q.g==p.g&&q!=p).map(q=>[j,q])),d=S[p.t];
+ if(d.k)return all.filter(([,q])=>S[q.t].c).map(([j,q])=>`${S[q.t].c} ${q.t=='k3'?'1-6':pins(q).map(v=>v[2]).join('-')}  /${ref(j,q)}`);
+ if(d.c){const k=all.find(([,q])=>S[q.t].k);return k?['/'+ref(...k)]:[]}
+ if(p.t=='sig')return all.filter(([j,q])=>q.t=='sig').map(([j,q])=>'/'+ref(j,q));return[];
+}
+function part(i,p,ed,s){
+ const d=S[p.t],b=box(p),o=[],on=ed&&(sel==p.id||grp.has(p.id)),H=(p.r||0)%180;
+ if(on)o.push(`<rect x="${b[0]-1.5}" y="${b[1]-1.5}" width="${b[2]-b[0]+3}" height="${b[3]-b[1]+3}" rx="1" fill="#3155f5" fill-opacity=".12" stroke="#3155f5" stroke-width=".3"/>`);
+ o.push(`<g transform="translate(${p.x} ${p.y}) rotate(${p.r||0})" fill="none" stroke="#111111" color="#111111" stroke-width=".4">${d.h.replace('LENS',LENS[p.l||''][1]).replaceAll('currentColor','#111111')}</g>`);
+ const r=refs(i,p),cy=(b[1]+b[3])/2;
+ if(p.t=='txt')o.push(t(p.x,p.y,p.g,3.5));
+ else if(p.t=='sig'){const L=p.r==180,x=L?b[0]-1:b[2]+1;o.push(t(x,cy-.2,p.g,3,(L?END:'')+' '+BO),t(x,cy+2.8,r.join(' '),2.1,L?END:''))}
+ else if(H){const x=(b[0]+b[2])/2;o.push(t(x,b[1]-3.6,p.g,3,MID+' '+BO),t(x,b[1]-1,[p.d,...(d.k?[]:r)].filter(Boolean).join(' '),2.1,MID));if(d.k)r.forEach((v,k)=>o.push(t(x,b[3]+3+k*2.6,v,2.1,MID)))}
+ else{const x=b[0]-1.2;if(p.t!='x'||!s.parts.some(q=>q.t=='x'&&q!=p&&q.g==p.g&&q.y==p.y&&q.x<p.x&&p.x-q.x<=15))o.push(t(x,cy+.4,p.g,3,END+' '+BO));if(p.d)o.push(t(x,cy+3.2,p.d,2.2,END));
+  if(d.k)r.forEach((v,k)=>o.push(t(b[2]+(d.m?5:1.5),b[1]+2+k*2.8,v,2.1)));else if(r[0])o.push(t(x,cy+(p.d?5.8:3.2),r[0],2.1,END))}
+ pins(p).forEach((q,k)=>{const e=S[p.t].pins[k];if(q[2]!==''&&q[2]!=null){const cx=(b[0]+b[2])/2,sd=!p.r&&e[0]==d.b[2]&&e[1]>d.b[1]&&e[1]<d.b[3];o.push(sd?t(q[0]+.4,q[1]-.8,q[2],2,END):H?t(q[0]+(q[0]<cx?.6:-.6),q[1]-.8,q[2],2,q[0]<cx?'':END):p.t=='x'?t(q[0]+1.7,(b[1]+b[3])/2+.8,q[2],2.3):t(q[0]+.8,q[1]+(q[1]<=cy?2.6:-.9),q[2],2))}
+  if(ed&&!s.wires.some(w=>onWire(q,w))&&!s.parts.some(z=>z!=p&&pins(z).some(v=>same(v,q))))o.push(`<circle cx="${q[0]}" cy="${q[1]}" r=".9" fill="#ffffff" stroke="#e0408a" stroke-width=".4"/>`)});
+ if(ed)o.push(`<rect data-id="${p.id}" x="${b[0]-2}" y="${b[1]-1}" width="${b[2]-b[0]+4}" height="${b[3]-b[1]+2}" fill="#000" fill-opacity="0"/>`);
+ return o.join('');
+}
+function draw(i,ed){const s=st.sheets[i];let g='';
+ if(ed){for(let x=15;x<285;x+=5)for(let y=20;y<170;y+=5)g+=`M${x-.12} ${y}h.24`;g=`<path d="${g}" stroke="#9aa6c8" stroke-width=".24"/>`}
+ return frame(i)+g+wires(s,ed)+s.parts.map(p=>part(i,p,ed,s)).join('')}
+const setView=()=>$('cv').setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+function paint(){if(pv>=listN())pv=-1;if(pv>=0){$('cv').innerHTML=listPage(pv);return}
+ const sw=sh().wires.find(w=>w.id==sel);$('cv').innerHTML=draw(cur,true)+(sw?ends(sw).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#ffffff" stroke="#3155f5" stroke-width=".6" pointer-events="none"/>`).join(''):'')+(mq?`<rect x="${Math.min(mq[0],mq[2])}" y="${Math.min(mq[1],mq[3])}" width="${Math.abs(mq[2]-mq[0])}" height="${Math.abs(mq[3]-mq[1])}" fill="#3155f5" fill-opacity=".1" stroke="#3155f5" stroke-width=".4" stroke-dasharray="2 1"/>`:'')+(wire?`<path d="${path(wire)}" fill="none" stroke="#3155f5" stroke-width=".9"/><circle cx="${wire.at(-1)[0]}" cy="${wire.at(-1)[1]}" r="1.4" fill="#3155f5"/>`:'')}
+function hint(m){const h=m?tr(m):wire?tr('Toca el siguiente punto'):tool?tr('Toca la hoja para colocar')+': '+tr(S[tool].n):mode=='wire'||mode=='link'?tr('Toca el punto de inicio'):multi&&!grp.size?tr('Arrastra un recuadro o toca elementos'):'';$('hint').hidden=!h;$('msg').textContent=h;$('done').hidden=!(wire||tool);$('done').textContent=tr(wire?'Terminar':'Cancelar')}
+const snap=()=>JSON.stringify(st);
+function keep(){try{localStorage.setItem('esquemas-v1',snap())}catch{}window.claude?.hot?.snapshot(()=>({st,cur}))}
+function edit(f){un.push(snap());if(un.length>80)un.shift();re=[];f();keep();ui()}
+function ui(){
+ paint();$('undo').disabled=!un.length;$('redo').disabled=!re.length;
+ $('tabs').innerHTML=st.sheets.map((s,i)=>`<button data-s="${i}" aria-pressed="${pv<0&&i==cur}">${i+1}. ${esc(s.n)}</button>`).join('')+[...Array(listN()).keys()].map(i=>`<button data-b="${i}" aria-pressed="${i==pv}">${st.sheets.length+i+1}. ${tr('Bornas')}</button>`).join('');
+ $('multi').setAttribute('aria-pressed',multi);owners0();
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
+ for(const k of['sym','wire','prop','meta','file'])$('p-'+k).hidden=(mode=='link'?'wire':mode)!=k;
+ document.querySelectorAll('#p-sym [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==LG));
+ if(document.activeElement!=$('shn'))$('shn').value=sh().n;hint();
+}
+function owners0(){const c=tool&&(isC({t:tool})||isF({t:tool})||tool=='x'||tool=='k3'),e=$('own');e.hidden=!c;if(!c)return;const o=owners(tool),pre=isF({t:tool})?'FR':S[tool].p,nw=nextTag(pre);
+ e.innerHTML=`<span>${tr(tool=='x'?'Regletero':'Relé')}</span>`+[...o,nw].map((g,i)=>`<button data-o="${esc(g)}" aria-pressed="${g==own}">${esc(g)}${i==o.length?' ('+tr('nuevo')+')':''}</button>`).join('')}
+function props(){
+ if(grp.size){$('p-prop').innerHTML=`<h2>${grp.size} ${tr('elementos seleccionados')}</h2><label class="ck"><input type="checkbox" id="ren" checked>${tr('Dar etiquetas nuevas a las copias')}</label><div class="r"><button data-a="gdup">${tr('Duplicar')}</button><button data-a="gcopy">${tr('Copiar')}</button><button data-a="del">${tr('Borrar')}</button><button data-a="all">${tr('Seleccionar todo')}</button></div><p>${tr('Arrastra cualquier elemento seleccionado para mover el grupo. Para copiar en otra hoja, pulsa Copiar, cambia de hoja y pulsa Pegar.')}</p>`;return}
+ const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}" ${k==(v||'')?'selected':''}>${tr(x[0])}</option>`).join('');
+ $('p-prop').innerHTML=p?`<h2>${tr(S[p.t].n)}</h2><div class="f">${isC(p)||isF(p)||p.t=='x'||p.t=='k3'?`<label>${tr(p.t=='x'?'Regletero':'Relé al que pertenece')}<select id="e-own">${uniq([p.g,...owners(p.t)]).map(g=>`<option ${g==p.g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}<label>${tr(p.t=='txt'?'Texto':'Etiqueta')}<input id="e-g" value="${esc(p.g)}"></label>${p.t=='txt'?'':`<label>${tr('Función o descripción')}<input id="e-d" value="${esc(p.d)}"></label>`}${S[p.t].pins.some(q=>q[2]!=='')?`<label>${tr('Bornes, separados por comas')}<input id="e-n" value="${esc(pins(p).map(q=>q[2]).join(','))}"></label>`:''}${p.t=='lamp'?`<label>Color<select id="e-l">${opt(LENS,p.l)}</select></label>`:''}</div><div class="r"><button data-a="rot">${tr('Girar 90°')}</button><button data-a="dup">${tr('Duplicar')}</button><button data-a="del">${tr('Borrar')}</button></div><p>${tr('Arrastra el símbolo seleccionado para moverlo. Sus cables lo siguen.')}</p>`
+ :w?`<h2>${tr(w.k?'Puente':'Cable')}</h2><div class="f"><label>Color<select id="e-c">${opt(COL,w.c)}</select></label><label>${tr('Número de hilo')}<input id="e-num" value="${esc(w.num)}"></label><label>${tr('Sección (mm²)')}<input id="e-sec" inputmode="decimal" value="${esc(w.sec)}"></label></div><div class="r">${w.p.length==3?`<button data-a="flip">${tr('Invertir esquina')}</button>`:''}<button data-a="del">${tr('Borrar')}</button></div><p>${tr('Arrastra un tramo del cable para desplazarlo, o uno de sus extremos para conectarlo en otro sitio.')}</p>`
+ :`${multi?`<div class="r" style="margin:0 0 12px"><button data-a="all">${tr('Seleccionar todo')}</button></div>`:''}<p>${tr('Toca un símbolo o un cable de la hoja para editarlo. Los círculos rosas marcan bornes sin conectar; no salen en el PDF.')}</p>`;
+ if(!p&&!w&&clip)$('p-prop').insertAdjacentHTML('afterbegin',`<div class="r" style="margin:0 0 12px"><button data-a="paste">${tr('Pegar')} (${clip.c.parts.length+clip.c.wires.length})</button></div>`);
+}
+function go(m){if(m==mode&&!tool&&!wire&&pv<0&&!multi){document.body.classList.toggle('min');return}document.body.classList.remove('min');mode=m;tool=null;wire=null;pv=-1;own=null;if(m!='prop')sel=null;grp=new Set();multi=false;props();ui()}
+function select(i){document.body.classList.remove('min');sel=i;mode='prop';props();ui()}
+$('p-prop').addEventListener('change',e=>{const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),v=e.target.value,k=e.target.id.slice(2);if(e.target.id=='ren')return;edit(()=>{if(k=='own'){const me=new Set([p]);p.g=v;const n=p.t=='x'?[freeX(v,me),'']:freePins(p.t,v,me);if(n)p.n=n;return}if(p)p[k]=k=='n'?v.split(',').map(x=>x.trim()):v;if(w)w[k]=v});if(k=='own'||k=='g')props()});
+function act2(a){
+ if(a=='all'){multi=true;grp=new Set([...sh().parts,...sh().wires].map(x=>x.id));sel=null;props();return ui()}
+ if(a=='gcopy'){clip={c:structuredClone(picked()),i:cur};hint('Copiado. Cambia de hoja y pulsa Pegar en Editar.');return}
+ if(a=='paste'){multi=true;const o=clip.i==cur?10:0;edit(()=>paste(clip.c,o,o));props();return ui()}
+ if(a=='gdup'){duplicate();props();return ui()}
+ if(a=='del'&&grp.size){edit(()=>{const s=sh();s.parts=s.parts.filter(x=>!grp.has(x.id));s.wires=s.wires.filter(x=>!grp.has(x.id));grp=new Set()});props();return ui()}
+ const s=sh(),p=s.parts.find(x=>x.id==sel),w=s.wires.find(x=>x.id==sel);if(!p&&!w)return;edit(()=>{
+ if(a=='del'){s.parts=s.parts.filter(x=>x!=p);s.wires=s.wires.filter(x=>x!=w);sel=null}
+ if(a=='rot')p.r=((p.r||0)+90)%360;
+ if(a=='dup'){const q={...structuredClone(p),id:id(),x:p.x+15,y:p.y};s.parts.push(q);sel=q.id}
+ if(a=='flip'){const[A,m,B]=w.p;w.p[1]=m[0]==A[0]?[B[0],A[1]]:[A[0],B[1]]}});props()}
+$('p-prop').addEventListener('click',e=>e.target.dataset.a&&act2(e.target.dataset.a));
+/* --- colocar y cablear --- */
+function place(t,x,y){
+ const d=S[t],p={id:id(),t,x,y,g:''},follows=isC({t})||isF({t})||t=='x'||t=='k3';
+ p.g=t=='txt'||t=='pe'?d.p:follows?own||d.p+'1':nextTag(d.p);
+ const n=t=='x'?[freeX(p.g),'']:freePins(t,p.g);if(n)p.n=n;
+ edit(()=>sh().parts.push(p));tool=null;own=null;select(p.id)}
+const near=(q)=>{let b=null,m=4;for(const p of sh().parts)for(const v of pins(p)){const d=Math.hypot(v[0]-q[0],v[1]-q[1]);if(d<m){m=d;b=[v[0],v[1]]}}return b||q.map(v=>Math.round(v/5)*5)};
+const finish=()=>{if(wire&&wire.length>1){const w={id:id(),c:$('wcol').value,p:wire};if($('wsec').value&&mode!='link')w.sec=$('wsec').value;if(mode=='link')w.k=1;edit(()=>sh().wires.push(w))}wire=null;ui()};
+const clean=p=>p.filter((a,i)=>!i||!same(a,p[i-1])).filter((a,i,q)=>!i||i==q.length-1||!((q[i-1][0]==a[0]&&a[0]==q[i+1][0])||(q[i-1][1]==a[1]&&a[1]==q[i+1][1])));
+function wtap(q){q=near(q);if(!wire){wire=[q];ui();return}
+ const a=wire.at(-1);if(same(a,q))return finish();
+ if(a[0]!=q[0]&&a[1]!=q[1]){const pv=wire.at(-2),vert=pv?pv[1]==a[1]:mode!='link'&&sh().parts.some(p=>pins(p).some(v=>same(v,a)))&&!sh().parts.some(p=>pins(p).some(v=>same(v,q)));wire.push(vert?[a[0],q[1]]:[q[0],a[1]])}
+ wire.push(q);wire=clean(wire);if(sh().parts.some(p=>pins(p).some(v=>same(v,q)))||sh().wires.some(w=>onWire(q,w)))finish();else ui()}
+const pt=new Map(),cv=$('cv');let g0=null;
+const mm=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(cv.getScreenCTM().inverse());return[p.x,p.y]};
+const zoomAt=(q,f)=>{const w=Math.min(420,Math.max(45,view.w*f));f=w/view.w;view={x:q[0]-(q[0]-view.x)*f,y:q[1]-(q[1]-view.y)*f,w,h:view.h*f};setView()};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pt.size==1){const hit=pv<0?e.target.dataset?.id:null,at=mm(e.clientX,e.clientY),sw=pv<0&&!multi&&!tool&&mode=='prop'&&sh().wires.find(w=>w.id==sel);let drag='';
+  if(pv>=0||tool||wire)drag='';else if(multi)drag=hit&&grp.has(hit)?'grp':'box';else if(sw&&(hit==sel||ends(sw).some(p=>Math.hypot(p[0]-at[0],p[1]-at[1])<3)))drag='wire';else if(hit&&hit==sel)drag='part';
+  g0={x:e.clientX,y:e.clientY,at,hit,mv:0,drag,base:structuredClone(sh()),snap:snap()}}
+ else if(g0){if(g0.mv==1&&g0.drag&&g0.drag!='box'){st.sheets[cur]=structuredClone(g0.base);paint()}g0.mv=2;mq=null}});
+cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId)||!g0)return;const o=pt.get(e.pointerId),n=[e.clientX,e.clientY];
+ if(pt.size==2){const z=[...pt.entries()].find(k=>k[0]!=e.pointerId)[1],d0=Math.hypot(o[0]-z[0],o[1]-z[1]),d1=Math.hypot(n[0]-z[0],n[1]-z[1]),a=mm((o[0]+z[0])/2,(o[1]+z[1])/2);pt.set(e.pointerId,n);if(d1>5)zoomAt(a,d0/d1);const b=mm((n[0]+z[0])/2,(n[1]+z[1])/2);view.x+=a[0]-b[0];view.y+=a[1]-b[1];setView();return}
+ if(!g0.mv&&Math.hypot(n[0]-g0.x,n[1]-g0.y)<8)return;
+ if(g0.mv!=2)g0.mv=1;const a=mm(...o),b=mm(...n);pt.set(e.pointerId,n);
+ if(g0.drag&&g0.mv==1){const q=v=>Math.round(v/5)*5,dx=q(b[0]-g0.at[0]),dy=q(b[1]-g0.at[1]);
+  if(g0.drag=='box')mq=[...g0.at,...b];else if(g0.drag=='wire')dragWire(sel,g0.at,dx,dy,g0.base);else move(g0.drag=='grp'?grp:new Set([sel]),dx,dy,g0.base);paint()}
+ else{view.x+=a[0]-b[0];view.y+=a[1]-b[1];setView()}});
+const up=e=>{pt.delete(e.pointerId);if(pt.size||!g0)return;const g=g0;g0=null;
+ if(g.mv){if(mq){const[x0,x1]=[mq[0],mq[2]].sort((a,b)=>a-b),[y0,y1]=[mq[1],mq[3]].sort((a,b)=>a-b),inn=p=>p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1;mq=null;
+   sh().parts.forEach(p=>{const b=box(p);if(inn([(b[0]+b[2])/2,(b[1]+b[3])/2]))grp.add(p.id)});sh().wires.forEach(w=>{if(w.p.every(inn))grp.add(w.id)});props();ui()}
+  else if(g.drag&&snap()!=g.snap){un.push(g.snap);re=[];keep();ui()}return}
+ if(e.type=='pointercancel'||pv>=0)return;const q=g.at;if(tool)place(tool,...q.map(v=>Math.round(v/5)*5));else if(mode=='wire'||mode=='link')wtap(q);
+ else if(multi){if(g.hit){grp.has(g.hit)?grp.delete(g.hit):grp.add(g.hit);props();ui()}}
+ else if(g.hit)select(g.hit);else if(sel){sel=null;props();ui()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('multi').onclick=()=>{const m=!multi;go(m?'prop':mode=='prop'?'sym':mode);if(m){sel=null;multi=true;document.body.classList.remove('min')}else mode='prop';props();ui()};
+$('own').onclick=e=>{const o=e.target.dataset.o;if(o){own=o;owners0()}};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(mm(e.clientX,e.clientY),e.deltaY>0?1.12:.89)},{passive:false});
+const mid=()=>[view.x+view.w/2,view.y+view.h/2];$('zi').onclick=()=>zoomAt(mid(),.7);$('zo').onclick=()=>zoomAt(mid(),1.4);$('fit').onclick=()=>{view={x:0,y:0,w:297,h:210};setView()};
+/* --- controles --- */
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');b&&go(b.dataset.m)};
+$('lang').onclick=e=>{const v=e.target.dataset.l;if(v&&v!=LG){edit(()=>st.meta.lang=v);fillMeta();props();ui()}};
+$('tabs').onclick=e=>{const i=e.target.dataset.s,b=e.target.dataset.b;if(b!=null){pv=+b;tool=null;wire=null;ui()}if(i!=null){pv=-1;cur=+i;grp=new Set();sel=null;wire=null;props();ui()}};
+$('done').onclick=()=>{if(wire)finish();else{tool=null;ui()}};
+const GR=[...new Set(Object.values(S).map(s=>s.g))];let cat=GR[0];
+const palette=()=>{$('cats').innerHTML=GR.map((g,i)=>`<button data-c="${i}" aria-pressed="${g==cat}">${tr(g)}</button>`).join('');
+ $('pal').innerHTML=Object.entries(S).filter(s=>s[1].g==cat).map(([k,s])=>{const b=s.b,w=Math.max(b[2]-b[0],14)+4,h=Math.max(b[3]-b[1],14)+2;return`<button data-t="${k}" aria-pressed="${k==tool}"><svg viewBox="${(b[0]+b[2]-w)/2} ${(b[1]+b[3]-h)/2} ${w} ${h}" fill="none" stroke="currentColor" stroke-width=".6">${k=='txt'?T(7,1,'Abc',7):s.h.replace('LENS','none')}</svg>${tr(s.n)}</button>`}).join('')};
+$('p-sym').onclick=e=>{const c=e.target.closest('[data-c]');if(c){cat=GR[c.dataset.c];const x=$('cats').scrollLeft;palette();$('cats').scrollLeft=x;$('p-sym').scrollTop=0;return}const b=e.target.closest('[data-t]');if(b){tool=tool==b.dataset.t?null:b.dataset.t;pv=-1;grp=new Set();multi=false;own=tool?owners(tool)[0]||null:null;ui()}};
+$('mf').innerHTML=`<label><span data-k="Aviso de uso interno"></span><select id="m-aviso"></select></label>`+MF.map(([k,n,y])=>`<label><span data-k="${n}"></span><input id="m-${k}" type="${y||'text'}"></label>`).join('')+'<label><span data-k="Logo o sello (imagen)"></span><input type="file" id="logo" accept="image/*"></label>';
+const opts=(e,o,v)=>{e.innerHTML=o.map(([k,n])=>`<option value="${k}">${esc(tr(n))}</option>`).join('');e.value=v};
+const fillMeta=()=>{LG=st.meta.lang=='ca'?'ca':'es';document.documentElement.lang=LG;fixed.forEach(([n,s])=>n.data=tr(s));aria.forEach(([e,s])=>e.setAttribute('aria-label',tr(s)));
+ document.querySelectorAll('#mf [data-k]').forEach(e=>e.textContent=tr(e.dataset.k));
+ opts($('m-aviso'),[['','Sin aviso'],['es','En castellano'],['ca','En catalán'],['both','En los dos idiomas']],st.meta.aviso||'');
+ opts($('wcol'),Object.entries(COL).map(([k,v])=>[k,v[0]]),$('wcol').value||'rojo');palette();$('chk').innerHTML='';
+ $('tpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button data-k="${k}">${tr(v[0])}</button>`).join('');opts($('bor'),[['1','Incluir'],['0','No incluir']],st.meta.bornas=='0'?'0':'1');
+ MF.forEach(([k])=>$('m-'+k).value=st.meta[k]||'')};
+$('m-aviso').onchange=e=>edit(()=>st.meta.aviso=e.target.value);
+MF.forEach(([k])=>$('m-'+k).addEventListener('change',e=>edit(()=>st.meta[k]=e.target.value)));
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k||300;c.height=im.height*k||150;c.getContext('2d').drawImage(im,0,0,c.width,c.height);edit(()=>st.meta.logo=c.toDataURL('image/png'));URL.revokeObjectURL(u)};im.onerror=()=>hint('No se pudo leer la imagen. Prueba con PNG o JPG.');im.src=u;e.target.value=''};
+$('nologo').onclick=()=>edit(()=>st.meta.logo='');
+$('num').onclick=()=>edit(number);
+$('addsh').onclick=()=>edit(()=>{st.sheets.push({n:tr('Hoja')+' '+(st.sheets.length+1),parts:[],wires:[]});cur=st.sheets.length-1;sel=null});
+$('delsh').onclick=()=>{if(st.sheets.length<2)return hint('Debe quedar al menos una hoja.');edit(()=>{st.sheets.splice(cur,1);cur=Math.max(0,cur-1);sel=null})};
+$('shn').onchange=e=>edit(()=>sh().n=e.target.value);
+const load=o=>{edit(()=>{st=o;cur=0;sel=null;grp=new Set();pv=-1});fix();fillMeta();props();ui()};
+const fix=()=>{st.sheets.forEach(s=>s.parts.forEach(p=>{if(p.t=="x"&&!p.g)p.g=strip(s,p)}));uid=1+Math.max(0,...st.sheets.flatMap(s=>[...s.parts,...s.wires]).map(p=>+p.id.slice(1)||0));cur=Math.min(cur,st.sheets.length-1)};
+const ok=o=>o?.meta&&Array.isArray(o.sheets)&&o.sheets.length&&o.sheets.every(s=>Array.isArray(s.parts)&&Array.isArray(s.wires)&&s.parts.every(p=>Object.hasOwn(S,p.t)&&/^e\d+$/.test(p.id)&&isFinite(p.x)&&isFinite(p.y)&&[0,90,180,270].includes(p.r||0)&&(!p.l||Object.hasOwn(LENS,p.l)))&&s.wires.every(w=>/^e\d+$/.test(w.id)&&Object.hasOwn(COL,w.c)&&Array.isArray(w.p)&&w.p.length>1&&w.p.every(q=>q.length==2&&q.every(Number.isFinite))));
+const hist=(a,b)=>{if(!a.length)return;b.push(snap());st=JSON.parse(a.pop());fix();sel=null;grp=new Set();wire=null;keep();fillMeta();props();ui()};
+$('undo').onclick=()=>hist(un,re);$('redo').onclick=()=>hist(re,un);
+$('blank').onclick=()=>load({meta:{...st.meta,maniobra:'',proyecto:'',cliente:'',plano:''},sheets:[{n:tr('Mando'),parts:[],wires:[]}]});
+$('tpl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const m=st.meta,o=st,d=TPL[k][1]();for(const f of['empresa','logo','autor','cliente','revisado','aviso','bornas'])if(m[f]!=null)d.meta[f]=m[f];st=d;number();st=o;load(d);hint('Plantilla cargada. Puedes volver atrás con Deshacer.')};
+$('bor').onchange=e=>edit(()=>st.meta.bornas=e.target.value);
+$('rev').onclick=report;$('chk').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const x=rep[b.dataset.r],s=st.sheets[x.i];if(!s)return;pv=-1;cur=x.i;const p=s.parts.find(q=>q.id==x.p),w=s.wires.find(q=>q.id==x.p),c=p?[p.x,p.y+7]:w?w.p[0]:null;if(!c)return;view={x:c[0]-60,y:c[1]-42,w:120,h:85};setView();select(x.p)};
+$('open').onclick=()=>$('fopen').click();
+$('fopen').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!ok(o))throw 0;load(o)}catch{hint('El archivo no es un proyecto válido.')}e.target.value=''};
+let dl=null;const dlp=window.claude?.use?window.claude.use('downloads').then(d=>dl=d).catch(()=>null):null;
+async function out(name,blob){
+ if(window.claude?.use){dl??=await dlp;if(!dl)return hint('La descarga no está disponible en esta vista. Abre la página completa en Claude.');try{await dl.save({filename:name,data:blob});hint(tr('Archivo listo')+': '+name)}catch(e){hint(['host_unavailable','unavailable'].includes(e?.code)?'Esta app no puede guardar archivos. Abre la página en Chrome.':'No se guardó el archivo. Puedes volver a intentarlo.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+const fname=()=>[st.meta.plano,st.meta.maniobra].filter(Boolean).join(' ').normalize('NFD').replace(/[^\w -]/g,'').trim().slice(0,60)||'Esquema';
+$('save').onclick=()=>out(fname()+'.json',new Blob([snap()],{type:'application/json'}));
+$('size').value='a4';
+$('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;hint('Generando PDF…');try{
+ if(!window.jspdf||!window.svg2pdf)throw Error('lib');
+ const z=$('size').value,W=z=='a3'?420:297,H=z=='a3'?297:210,doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:z,compress:true});
+ doc.setProperties({title:st.meta.maniobra||'Esquema eléctrico',author:st.meta.autor||'',subject:st.meta.empresa||''});
+ for(let i=0;i<pages();i++){if(i)doc.addPage(z,'landscape');const d=document.createElement('div');d.style.cssText='position:absolute;left:-9999px;top:0';d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="297" height="210" viewBox="0 0 297 210">${i<st.sheets.length?draw(i,false):listPage(i-st.sheets.length)}</svg>`;document.body.append(d);try{await svg2pdf.svg2pdf(d.firstChild,doc,{x:0,y:0,width:W,height:H})}finally{d.remove()}}
+ await out(fname()+'.pdf',doc.output('blob'))}catch(e){console.error(e);hint(e.message=='lib'?'Falta cargar el generador de PDF. Revisa la conexión y recarga.':'No se pudo generar el PDF.')}b.disabled=false};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key=='Escape'){tool=null;wire=null;ui()}if((e.key=='Delete'||e.key=='Backspace')&&(sel||grp.size))act2('del');if((e.ctrlKey||e.metaKey)&&grp.size&&e.key=='c')act2('gcopy');if((e.ctrlKey||e.metaKey)&&clip&&e.key=='v')act2('paste');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();hist(...(e.shiftKey?[re,un]:[un,re]))}if(e.key=='r'&&!e.ctrlKey&&!e.metaKey&&sh().parts.some(p=>p.id==sel))act2('rot')});
+function start(d){let o=ok(d?.st)?d.st:null;if(!o)try{o=JSON.parse(localStorage.getItem('esquemas-v1'))}catch{}
+ if(ok(o)){st=o;cur=d?.cur||0}else{st=demo();number();cur=1}
+ fix();setView();fillMeta();props();ui()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.4/dist/svg2pdf.umd.min.js"></script>
+</body></html>

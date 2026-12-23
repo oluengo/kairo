@@ -1,0 +1,32 @@
+# kairo
+
+回路, «circuito». Editor de esquemas eléctricos de maniobra y potencia que funciona en el navegador, en móvil y ordenador. Interfaz en castellano y catalán.
+
+## Uso
+
+Abre `index.html` en un navegador. No hay que instalar ni compilar nada. Hace falta conexión para cargar el generador de PDF y la tipografía.
+
+## Funciones
+
+- Símbolos de estilo IEC: relés, contactos, temporizados, contactores, pulsadores, detectores, bornas, protecciones, motores, variador, arrancador suave, relé de seguridad, relé de nivel, PLC y toma de corriente.
+- Cables y puentes de colores, con sección y numeración automática de hilos.
+- Los cables siguen a los símbolos. También se mueven por tramos o por sus extremos.
+- Selección múltiple, duplicado y copia entre hojas con etiquetas nuevas.
+- Referencias cruzadas entre bobinas y contactos.
+- Listado de bornas con conexiones, hilos y puentes.
+- Revisión de errores de dibujo.
+- Plantillas: arranque directo, inversor de giro, estrella-triángulo y dos bombas alternadas.
+- Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o ambos.
+- Exportación a PDF en A4 o A3.
+
+## Datos
+
+El esquema se guarda en el navegador y no se envía a ningún servidor. «Guardar proyecto» descarga una copia en JSON.
+
+## Aviso
+
+Las plantillas son orientativas. La revisión detecta fallos de dibujo, pero no comprueba si el circuito funciona ni si es seguro. Un técnico competente debe revisar cada esquema antes de montarlo.
+
+## Dependencias
+
+Se cargan desde jsDelivr: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2 y [svg2pdf.js](https://github.com/yWorks/svg2pdf.js) 2.2.4.
