@@ -13,7 +13,7 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 - Símbolos de estilo IEC: relés, contactos, temporizados, contactores, pulsadores, detectores, bornas, protecciones, motores, variador, arrancador suave, relé de seguridad, relé de nivel, PLC y toma de corriente.
 - Cables y puentes de colores, con sección y numeración automática de hilos. Tipos propios para +24 V, +12 V, 0 V y señal sin tensión.
 - Los cables se enganchan a los bornes y rodean los símbolos.
-- Notas de varias líneas dentro del marco.
+- Notas de varias líneas y líneas divisorias dentro del marco.
 - Leyenda automática con los colores usados en cada hoja.
 - Los cables siguen a los símbolos. También se mueven por tramos o por sus extremos.
 - Selección múltiple, duplicado y copia entre hojas con etiquetas nuevas.
