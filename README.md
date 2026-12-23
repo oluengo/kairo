@@ -23,7 +23,7 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 
 ## Datos
 
-El esquema se guarda en el navegador y no se envía a ningún servidor. «Guardar proyecto» descarga una copia en JSON.
+El esquema se guarda en el navegador y no se envía a ningún servidor. «Guardar proyecto (JSON)» descarga una copia en JSON.
 
 ## Aviso
 
