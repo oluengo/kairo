@@ -202,7 +202,7 @@ plc:{n:'PLC 8E/6S',g:'Equipos',p:'A',h:'<rect x="-5" y="5" width="100" height="2
 toma:{n:'Toma de corriente',g:'Equipos',p:'XS',h:l(0,0,0,5)+l(10,0,10,5)+l(20,0,20,5)+'<rect x="-4" y="5" width="28" height="11" rx="2"/><circle cx="0" cy="9.5" r="1.4"/><circle cx="10" cy="9.5" r="1.4"/><path d="M17.5 9.5H22.5M20 5V9.5"/>',pins:[[0,0,'L'],[10,0,'N'],[20,0,'PE']],b:[-4,0,24,16]},
 m6:{n:'Motor 6 bornes',g:'Protección y potencia',p:'M',h:'<circle cx="10" cy="15" r="9"/><path d="M0 0V6L3.6 8.6M10 0V6M20 0V6L16.4 8.6M0 30V24L3.6 21.4M10 30V24M20 30V24L16.4 21.4M19 15H25"/>'+T(10,15,'M',5)+T(10,20,'3~',4),pins:[[0,0,'U1'],[10,0,'V1'],[20,0,'W1'],[0,30,'W2'],[10,30,'U2'],[20,30,'V2'],[25,15,'PE']],b:[0,0,25,30]},
 sig:{n:'Señal a otra hoja',g:'Bornas y conexiones',p:'SEÑAL',h:'<path d="M0 -1.6L4 0L0 1.6Z" fill="currentColor"/>',pins:[[0,0,'']],b:[0,-2,4,2]},
-x:{n:'Borna',g:'Bornas y conexiones',p:'X',h:l(0,0,0,1.4)+'<circle cx="0" cy="2.5" r="1.1"/>'+l(0,3.6,0,5),pins:[[0,0,'1'],[0,5,'']],b:[-1.2,0,1.2,5]},
+x:{n:'Borna',g:'Bornas y conexiones',p:'X',h:'<circle cx="0" cy="0" r="1.5" fill="LENS"/>',pins:[[0,0,'1']],b:[-1.5,-1.5,1.5,1.5]},
 pe:{n:'Tierra (PE)',g:'Bornas y conexiones',p:'PE',h:l(0,0,0,4)+l(-3,4,3,4)+l(-2,5.2,2,5.2)+l(-1,6.4,1,6.4),pins:[[0,0,'']],b:[-3,0,3,7]},
 io:{n:'E/S de PLC',g:'Bornas y conexiones',p:'I0.',h:l(0,0,0,5)+'<rect x="-6" y="5" width="12" height="8"/>'+T(0,10,'PLC'),pins:[[0,0,'']],b:[-6,0,6,13]},
 fu:{n:'Fusible',g:'Protección y potencia',p:'F',h:l(0,0,0,15)+'<rect x="-1.5" y="4" width="3" height="7"/>',pins:V('1','2'),b:[-2,0,2,15]},
@@ -308,7 +308,7 @@ function nets(bySheet){
  st.sheets.forEach(s=>s.parts.forEach(p=>{const q=pins(p);if(p.t=='sig')(g[p.g]??=[]).push([s,q[0]]);if(p.t=='x')join(q.map(v=>[s,v]))}));
  Object.values(g).forEach(join);return{it,F}
 }
-function number(){const{it,F}=nets(),m={};let n=1;it.forEach((a,i)=>{if(a.w.c=='pe')m[F(i)]='PE'});it.forEach((a,i)=>a.w.num=m[F(i)]??=String(n++))}
+function number(){if(st.meta.v!==2){oneTerm();st.meta.v=2}const{it,F}=nets(),m={};let n=1;it.forEach((a,i)=>{if(a.w.c=='pe')m[F(i)]='PE'});it.forEach((a,i)=>a.w.num=m[F(i)]??=String(n++))}
 /* --- contactos y su relé --- */
 const isC=p=>!!S[p.t].c&&p.t!='k3',isF=p=>p.t=='frnc'||p.t=='frno',allP=()=>st.sheets.flatMap(s=>s.parts),uniq=a=>[...new Set(a.filter(Boolean))];
 const byId=p=>+p.id.slice(1);
@@ -360,8 +360,11 @@ const strip=(s,p)=>p.g||s.parts.filter(q=>q.t=='x'&&q.g&&q.y==p.y&&q.x<p.x).sort
 function terminals(){const out=[];st.sheets.forEach((s,i)=>s.parts.filter(p=>p.t=='x').forEach(p=>{
   const reach=(v,k)=>{const ws=s.wires.filter(w=>!!w.k==k),got=new Set(),pts=[v];for(let j=0;j<pts.length;j++)ws.forEach(w=>{if(got.has(w))return;if(onWire(pts[j],w)||ends(w).some(e=>same(e,pts[j]))){got.add(w);pts.push(...ends(w));ws.forEach(z=>{if(!got.has(z)&&ends(z).some(e=>onWire(e,w)))pts.push(...ends(z))})}});
    const all=[...got],dest=[];s.parts.forEach(q=>{if(q!=p)pins(q).forEach(z=>{if(same(z,v)||all.some(w=>onWire(z,w)))dest.push([q,z])})});return[all,dest]};
-  const q=pins(p),nm=([d,z])=>d.t=='x'?strip(s,d)+':'+pins(d)[0][2]:d.t=='sig'?'> '+d.g:d.g+(z[2]?':'+z[2]:''),side=v=>{const[w,d]=reach(v,false);return{d:uniq(d.map(nm)).join(', '),n:uniq(w.map(x=>x.num)).join(', '),w}},a=side(q[0]),b=side(q[1]),w=[...a.w,...b.w];
-  out.push({s:strip(s,p),b:String(q[0][2]),a,z:b,c:uniq(w.map(x=>tr(COL[x.c]?.[0]||'').split(' (')[0])).join(', '),m:uniq(w.map(x=>x.sec)).join(', '),k:uniq([...reach(q[0],true)[1],...reach(q[1],true)[1]].filter(d=>d[0].t=='x').map(d=>pins(d[0])[0][2])).join(', '),r:ref(i,p)})}));
+  const q=pins(p),v0=q[0],nm=([d,z])=>d.t=='x'?strip(s,d)+':'+pins(d)[0][2]:d.t=='sig'?'> '+d.g:d.g+(z[2]?':'+z[2]:'');
+  const W=s.wires.filter(w=>!w.k),low=w=>{const n=same(w.p[0],v0)?w.p[1]:same(w.p.at(-1),v0)?w.p.at(-2):null;return!!n&&(n[1]>v0[1]||(n[1]==v0[1]&&n[0]>v0[0]))};
+  const side=dn=>{const got=new Set(W.filter(w=>onWire(v0,w)&&low(w)==dn)),L=[...got];for(let j=0;j<L.length;j++)W.forEach(z=>{if(!got.has(z)&&[...ends(z).filter(e=>onWire(e,L[j])),...ends(L[j]).filter(e=>onWire(e,z))].some(e=>!same(e,v0))){got.add(z);L.push(z)}});
+   const dest=[];s.parts.forEach(o=>{if(o!=p)pins(o).forEach(z=>{if(L.some(w=>onWire(z,w)))dest.push([o,z])})});return{d:uniq(dest.map(nm)).join(', '),n:uniq(L.map(x=>x.num)).join(', '),w:L}},a=side(false),b=side(true),w=[...a.w,...b.w];
+  out.push({s:strip(s,p),b:String(q[0][2]),a,z:b,c:uniq(w.map(x=>tr(COL[x.c]?.[0]||'').split(' (')[0])).join(', '),m:uniq(w.map(x=>x.sec)).join(', '),k:uniq(reach(v0,true)[1].filter(d=>d[0].t=='x').map(d=>pins(d[0])[0][2])).join(', '),r:ref(i,p)})}));
  return out.sort((x,y)=>x.s.localeCompare(y.s,'es',{numeric:true})||(/^\d+$/.test(x.b)&&/^\d+$/.test(y.b)?x.b-y.b:0))}
 const ROWS=23,listN=()=>st.meta.bornas=='0'?0:Math.ceil(allP().filter(p=>p.t=='x').length/ROWS),pages=()=>st.sheets.length+listN();
 function listPage(k){const T0=terminals().slice(k*ROWS,k*ROWS+ROWS),cs=[['Borna',24,r=>r.s+':'+r.b],['Conexión superior',66,r=>r.a.d],['Hilo',15,r=>r.a.n],['Conexión inferior',66,r=>r.z.d],['Hilo',15,r=>r.z.n],['Color',36,r=>r.c],['mm²',12,r=>r.m],['Puente con',25,r=>r.k],['Hoja',18,r=>'/'+r.r]];
@@ -372,8 +375,8 @@ function listPage(k){const T0=terminals().slice(k*ROWS,k*ROWS+ROWS),cs=[['Borna'
 function check(){const R=[],add=(e,i,p,k,x='')=>R.push({e,i,p:p?.id,m:(p?.g?p.g+': ':'')+tr(k)+(x?' '+x:'')});
  const all=st.sheets.flatMap((s,i)=>s.parts.map(p=>({s,i,p}))),tags={},pn={},xt={};
  all.forEach(({s,i,p})=>{const d=S[p.t],q=pins(p),open=q.filter(v=>!s.wires.some(w=>onWire(v,w))&&!s.parts.some(z=>z!=p&&pins(z).some(u=>same(u,v))));
-  const need=p.t=='x'?open.length==2?open:[]:d.q?open.length==q.length?open:[]:open;if(need.length)add(0,i,p,'bornes sin conectar',need.map(v=>v[2]).filter(Boolean).join(', '));
-  if(p.t=='nota'){const b=body(p),q=solid(s).find(o=>{const c=body(o);return c[0]<b[2]&&c[2]>b[0]&&c[1]<b[3]&&c[3]>b[1]});if(q||s.wires.some(w=>w.p.some((v,k)=>k&&segHit(w.p[k-1],v,b))))R.push({e:0,i,p:p.id,m:tr('Nota que tapa el dibujo')+(q?.g?': '+q.g:'')});return}
+  const need=p.t=='x'?open:d.q?open.length==q.length?open:[]:open;if(need.length)add(0,i,p,'bornes sin conectar',need.map(v=>v[2]).filter(Boolean).join(', '));
+  if(p.t=='nota'){const b=body(p),q=s.parts.filter(o=>o.t!='txt'&&o.t!='nota').find(o=>{const c=body(o);return c[0]<b[2]&&c[2]>b[0]&&c[1]<b[3]&&c[3]>b[1]});if(q||s.wires.some(w=>w.p.some((v,k)=>k&&segHit(w.p[k-1],v,b))))R.push({e:0,i,p:p.id,m:tr('Nota que tapa el dibujo')+(q?.g?': '+q.g:'')});return}
   if(p.t=='txt'||p.t=='pe')return;
   if(p.t=='sig'){if(all.filter(o=>o.p.t=='sig'&&o.p.g==p.g).length<2)add(1,i,p,'señal sin pareja');return}
   if(p.t=='x'){const k=strip(s,p)+':'+q[0][2];if(xt[k])add(1,i,p,'borna repetida',q[0][2]);xt[k]=1;return}
@@ -422,7 +425,7 @@ function wires(s,ed){
  [...s.wires].sort((a,b)=>long(b)[0]-long(a)[0]).forEach(w=>{const[len,a,b]=long(w);if(w.k||!(w.num||w.sec||COL[w.c]?.[2])||(len<=10&&seen[w.num]))return;seen[w.num]=1;const cr=s.wires.filter(z=>z!=w),fr=[.5,.35,.65,.22,.78].find(f=>{const m=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],h=a[1]==b[1];return!cr.some(z=>z.p.slice(1).some((q,i)=>{const u=z.p[i];return h?Math.min(u[0],q[0])<m[0]+2.5&&Math.max(u[0],q[0])>m[0]-2.5&&Math.min(u[1],q[1])<m[1]&&Math.max(u[1],q[1])>m[1]-3:Math.min(u[1],q[1])<m[1]+1.6&&Math.max(u[1],q[1])>m[1]-1.6&&Math.min(u[0],q[0])<m[0]+4&&Math.max(u[0],q[0])>m[0]}))})??.5,x=a[0]+(b[0]-a[0])*fr,y=a[1]+(b[1]-a[1])*fr,v=[w.num,COL[w.c]?.[2],w.sec&&w.sec+' mm²'].filter(Boolean).join(' · '),c=`fill="${COL[w.c]?.[1]}"`;
   o.push(`<text font-family="helvetica" font-size="2.3" ${c} ${a[1]==b[1]?`x="${x}" y="${y-.8}" ${MID}`:`x="${x+.8}" y="${y+.8}"`}>${esc(v)}</text>`)});
  const pt={};s.wires.filter(w=>!w.k).forEach(w=>ends(w).forEach(p=>pt[p]=(pt[p]||0)+1));s.parts.forEach(p=>pins(p).forEach(q=>{const k=q[0]+','+q[1];if(pt[k])pt[k]++}));
- for(const k in pt){const p=k.split(',').map(Number),mid=s.wires.some(w=>!w.k&&onWire(p,w)&&!ends(w).some(e=>same(e,p)));if(pt[k]>2||mid)o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#111111"/>`)}
+ const xs0=new Set(s.parts.filter(p=>p.t=='x').map(p=>p.x+','+p.y));for(const k in pt){if(xs0.has(k))continue;const p=k.split(',').map(Number),mid=s.wires.some(w=>!w.k&&onWire(p,w)&&!ends(w).some(e=>same(e,p)));if(pt[k]>2||mid)o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="1.3" fill="#111111"/>`)}
  return o.join('');
 }
 function refs(i,p){
@@ -434,17 +437,18 @@ function refs(i,p){
 function part(i,p,ed,s){
  const d=S[p.t],b=box(p),o=[],on=ed&&(sel==p.id||grp.has(p.id)),H=(p.r||0)%180;
  if(on)o.push(`<rect x="${b[0]-1.5}" y="${b[1]-1.5}" width="${b[2]-b[0]+3}" height="${b[3]-b[1]+3}" rx="1" fill="#3155f5" fill-opacity=".12" stroke="#3155f5" stroke-width=".3"/>`);
- if(p.t=='nota')o.push(`<rect x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx="1.2" fill="#fff8d9" stroke="#d6b23c" stroke-width=".3"/>`);else o.push(`<g transform="translate(${p.x} ${p.y}) rotate(${p.r||0})" fill="none" stroke="#111111" color="#111111" stroke-width=".4">${d.h.replace('LENS',LENS[p.l||''][1]).replaceAll('currentColor','#111111')}</g>`);
+ if(p.t=='nota')o.push(`<rect x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx="1.2" fill="#fff8d9" stroke="#d6b23c" stroke-width=".3"/>`);else o.push(`<g transform="translate(${p.x} ${p.y}) rotate(${p.r||0})" fill="none" stroke="#111111" color="#111111" stroke-width=".4">${d.h.replace('LENS',p.t=='x'?'#ffffff':LENS[p.l||''][1]).replaceAll('currentColor','#111111')}</g>`);
  const r=refs(i,p),cy=(b[1]+b[3])/2;
  if(p.t=='nota')lines(p).forEach((v,k)=>o.push(t(p.x+2.5,p.y+2+nz(p)*(k*1.35+1),v,nz(p))));
  else if(p.t=='txt')o.push(t(p.x,p.y,p.g,3.5));
  else if(p.t=='sig'){const L=p.r==180,x=L?b[0]-1:b[2]+1;o.push(t(x,cy-.2,p.g,3,(L?END:'')+' '+BO),t(x,cy+2.8,r.join(' '),2.1,L?END:''))}
  else if(H){const x=(b[0]+b[2])/2;o.push(t(x,b[1]-3.6,p.g,3,MID+' '+BO),t(x,b[1]-1,[p.d,...(d.k?[]:r)].filter(Boolean).join(' '),2.1,MID));if(d.k)r.forEach((v,k)=>o.push(t(x,b[3]+3+k*2.6,v,2.1,MID)))}
- else{const x=b[0]-1.2;if(p.t!='x'||!s.parts.some(q=>q.t=='x'&&q!=p&&q.g==p.g&&q.y==p.y&&q.x<p.x&&p.x-q.x<=15))o.push(t(x,cy+.4,p.g,3,END+' '+BO));if(p.d)o.push(t(x,cy+3.2,p.d,2.2,END));
+ else{const x=b[0]-1.2;if(p.t!='x'||!s.parts.some(q=>q.t=='x'&&q!=p&&q.g==p.g&&q.y==p.y&&q.x<p.x&&p.x-q.x<=15))o.push(t(p.t=='x'?x+.6:x,p.t=='x'?cy-1.1:cy+.4,p.g,3,END+' '+BO));if(p.d)o.push(t(x,cy+3.2,p.d,2.2,END));
   if(d.k)r.forEach((v,k)=>o.push(t(b[2]+(d.m?5:1.5),b[1]+2+k*2.8,v,2.1)));else if(r[0])o.push(t(x,cy+(p.d?5.8:3.2),r[0],2.1,END))}
- pins(p).forEach((q,k)=>{const e=S[p.t].pins[k];if(q[2]!==''&&q[2]!=null){const cx=(b[0]+b[2])/2,sd=!p.r&&e[0]==d.b[2]&&e[1]>d.b[1]&&e[1]<d.b[3];o.push(sd?t(q[0]+.4,q[1]-.8,q[2],2,END):H?t(q[0]+(q[0]<cx?.6:-.6),q[1]-.8,q[2],2,q[0]<cx?'':END):p.t=='x'?t(q[0]+1.7,(b[1]+b[3])/2+.8,q[2],2.3):t(q[0]+1.3,q[1]+(q[1]<=cy?2.9:-1.2),q[2],2))}
+ pins(p).forEach((q,k)=>{const e=S[p.t].pins[k];if(q[2]!==''&&q[2]!=null){const cx=(b[0]+b[2])/2,sd=!p.r&&e[0]==d.b[2]&&e[1]>d.b[1]&&e[1]<d.b[3];o.push(sd?t(q[0]+.4,q[1]-.8,q[2],2,END):H?t(q[0]+(q[0]<cx?.6:-.6),q[1]-.8,q[2],2,q[0]<cx?'':END):p.t=='x'?t(q[0]+2.1,q[1]-1.1,q[2],2.3):t(q[0]+1.3,q[1]+(q[1]<=cy?2.9:-1.2),q[2],2))}
   if(ed&&!s.wires.some(w=>onWire(q,w))&&!s.parts.some(z=>z!=p&&pins(z).some(v=>same(v,q))))o.push(`<circle cx="${q[0]}" cy="${q[1]}" r="1.9" fill="#ffffff" stroke="#e0408a" stroke-width=".8"/>`);
   /* borne conectado: punto azul solo en pantalla; en una unión manda el punto negro */
+  else if(ed&&!on&&p.t=='x')o.push(`<circle cx="${q[0]}" cy="${q[1]}" r="1.6" fill="none" stroke="#3155f5" stroke-width=".9"/>`);
   else if(ed&&!on){const ws=s.wires.filter(w=>!w.k&&onWire(q,w));if(ws.length<2&&!ws.some(w=>!ends(w).some(z=>same(z,q))))o.push(`<circle cx="${q[0]}" cy="${q[1]}" r="1.4" fill="#3155f5"/>`)}});
  if(ed)o.push(`<rect data-id="${p.id}" x="${b[0]-2}" y="${b[1]-1}" width="${b[2]-b[0]+4}" height="${b[3]-b[1]+2}" fill="#000" fill-opacity="0"/>`);
  return o.join('');
@@ -525,7 +529,7 @@ function snapTo(q){const s=sh(),k=mmpx();let b=null,m=Math.min(9,Math.max(4,22*k
  return b?{p:b,on:1}:{p:q.map(v=>Math.round(v/5)*5),on:0}}
 const near=q=>snapTo(q).p;
 const segHit=(a,c,b)=>Math.max(a[0],c[0])>b[0]&&Math.min(a[0],c[0])<b[2]&&Math.max(a[1],c[1])>b[1]&&Math.min(a[1],c[1])<b[3];
-const body=p=>{const b=box(p);return[b[0]+.3,b[1]+.3,b[2]-.3,b[3]-.3]},solid=s=>s.parts.filter(p=>p.t!='txt'&&p.t!='nota');
+const body=p=>{const b=box(p);return[b[0]+.3,b[1]+.3,b[2]-.3,b[3]-.3]},solid=s=>s.parts.filter(p=>p.t!='txt'&&p.t!='nota'&&p.t!='x');
 const over=(w,s)=>solid(s).find(p=>{const b=body(p);return w.p.some((v,i)=>i&&segHit(w.p[i-1],v,b))});
 /* dos cables sobre la misma línea parecen uno solo: también se vuelven a trazar */
 const clash=(w,s)=>!w.k&&s.wires.find(o=>o.id!=w.id&&!o.k&&!ends(w).some(q=>onWire(q,o))&&!ends(o).some(q=>onWire(q,w))&&o.p.some((q,j)=>j&&w.p.some((v,i)=>{if(!i)return false;const a=w.p[i-1],b=o.p[j-1],h=a[1]==v[1]&&b[1]==q[1]&&a[1]==b[1]?0:a[0]==v[0]&&b[0]==q[0]&&a[0]==b[0]?1:-1;return h>=0&&Math.min(Math.max(a[h],v[h]),Math.max(b[h],q[h]))>Math.max(Math.min(a[h],v[h]),Math.min(b[h],q[h]))})));
@@ -533,7 +537,7 @@ const clash=(w,s)=>!w.k&&s.wires.find(o=>o.id!=w.id&&!o.k&&!ends(w).some(q=>onWi
 function route(a,z,skip,pre){
  const ell=()=>a[0]==z[0]||a[1]==z[1]?[a,z]:[a,[a[0],z[1]],z];if(same(a,z))return[a];if([...a,...z].some(v=>v%5))return ell();
  const s=sh(),X0=Math.min(15,a[0],z[0]),X1=Math.max(280,a[0],z[0]),Y0=Math.min(20,a[1],z[1]),Y1=Math.max(165,a[1],z[1]),nx=(X1-X0)/5+1,ny=(Y1-Y0)/5+1,ps=solid(s),bs=[...ps,...s.parts.filter(p=>p.t=='nota')].map(body),key=v=>v[0]+','+v[1];
- const soft=ps.flatMap(p=>{const b=box(p),c=(b[1]+b[3])/2,o=[];if(p.g&&!((p.r||0)%180))o.push([b[0]-12,c-3,b[0],c+(p.d?6:3)]);if(S[p.t].k)o.push([b[2],b[1],b[2]+18,b[3]]);return o});
+ const soft=s.parts.filter(p=>p.t!='txt'&&p.t!='nota').flatMap(p=>{const b=box(p),c=(b[1]+b[3])/2,o=[];if(p.g&&!((p.r||0)%180))o.push([b[0]-12,c-3,b[0],c+(p.d?6:3)]);if(S[p.t].k)o.push([b[2],b[1],b[2]+18,b[3]]);return o});
  const ws=[...s.wires.filter(w=>w.id!=skip).map(w=>w.p),...(pre?[pre]:[])],stop=new Set([...s.parts.flatMap(pins),...ws.flatMap(p=>[p[0],p.at(-1)])].map(key)),bend=new Set(ws.flatMap(p=>p.slice(1,-1)).map(key));stop.delete(key(a));stop.delete(key(z));
  const segs=ws.flatMap(p=>p.slice(1).map((v,i)=>[p[i],v])),D4=[[5,0],[-5,0],[0,5],[0,-5]],own=ps.find(p=>pins(p).some(q=>same(q,a))),memo=new Map();
  const cost=(u,v,d)=>{const k=key(u)+d;if(memo.has(k))return memo.get(k);let c=1;
@@ -630,7 +634,10 @@ $('addsh').onclick=()=>{edit(()=>{st.sheets.push({n:tr('Hoja')+' '+(st.sheets.le
 $('delsh').onclick=()=>{if(st.sheets.length<2)return hint('Debe quedar al menos una hoja.');edit(()=>{st.sheets.splice(cur,1);cur=Math.max(0,cur-1);sel=null})};
 $('shn').onchange=e=>edit(()=>sh().n=e.target.value);
 const load=o=>{edit(()=>{st=o;cur=0;sel=null;grp=new Set();pv=-1});fix();fillMeta();props();BC.add('min');reset();ui()};
-const fix=()=>{st.sheets.forEach(s=>s.parts.forEach(p=>{if(p.t=="x"&&!p.g)p.g=strip(s,p)}));uid=1+Math.max(0,...st.sheets.flatMap(s=>[...s.parts,...s.wires]).map(p=>+p.id.slice(1)||0));cur=Math.min(cur,st.sheets.length-1)};
+function oneTerm(){const was=cur;st.sheets.forEach((s,i)=>{cur=i;for(const p of s.parts.filter(p=>p.t=='x')){const T=[p.x,p.y],o=rot(p,0,5),B=[p.x+o[0],p.y+o[1]],bs=structuredClone(s);
+  if(s.parts.some(z=>z!=p&&pins(z).some(q=>same(q,B)))){const w=s.wires.find(w=>ends(w).some(e=>same(e,T)||same(e,B)));s.wires.push({id:id(),c:w?.c||'rojo',p:[T,B],...(w?.num?{num:w.num}:{})});continue}
+  let ch=0;s.wires=s.wires.map(w=>{const a=same(w.p[0],B),b=same(w.p.at(-1),B);if(a||b)ch=1;return a||b?pull(w,a,b,-o[0],-o[1]):w});if(ch)reattach(bs)}});cur=was}
+const fix=()=>{st.sheets.forEach(s=>s.parts.forEach(p=>{if(p.t=="x"&&!p.g)p.g=strip(s,p)}));uid=1+Math.max(0,...st.sheets.flatMap(s=>[...s.parts,...s.wires]).map(p=>+p.id.slice(1)||0));cur=Math.min(cur,st.sheets.length-1);if(st.meta.v!==2){oneTerm();st.meta.v=2}};
 const ok=o=>o?.meta&&Array.isArray(o.sheets)&&o.sheets.length&&o.sheets.every(s=>Array.isArray(s.parts)&&Array.isArray(s.wires)&&s.parts.every(p=>Object.hasOwn(S,p.t)&&/^e\d+$/.test(p.id)&&isFinite(p.x)&&isFinite(p.y)&&(p.w==null||Number.isFinite(p.w)&&p.w>=20&&p.w<=280)&&[0,90,180,270].includes(p.r||0)&&(!p.l||Object.hasOwn(LENS,p.l)))&&s.wires.every(w=>/^e\d+$/.test(w.id)&&Object.hasOwn(COL,w.c)&&Array.isArray(w.p)&&w.p.length>1&&w.p.every(q=>q.length==2&&q.every(Number.isFinite))));
 const hist=(a,b)=>{if(!a.length)return;b.push(snap());st=JSON.parse(a.pop());fix();sel=null;grp=new Set();wire=null;keep();fillMeta();props();ui()};
 $('undo').onclick=()=>hist(un,re);$('redo').onclick=()=>hist(re,un);
