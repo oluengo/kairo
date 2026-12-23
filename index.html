@@ -242,13 +242,15 @@ const mctx=document.createElement('canvas').getContext('2d');mctx.font='100px He
 const NZ=[2.5,3,4],nw=p=>p.w||60,nz=p=>NZ.includes(p.z)?p.z:3,tw=(v,z)=>mctx.measureText(v).width/100*z*1.02;
 function lines(p){const W=nw(p)-5,z=nz(p),o=[];for(const par of String(p.g||'').split('\n')){let c='';for(let w of par.split(' ')){while(tw(w,z)>W){let k=w.length-1;while(k>1&&tw(w.slice(0,k),z)>W)k--;if(c){o.push(c);c=''}o.push(w.slice(0,k));w=w.slice(k)}
   if(c&&tw(c+' '+w,z)>W){o.push(c);c=w}else c=c?c+' '+w:w}o.push(c)}return o}
+/* giro de textos y notas: horizontal, hacia arriba (270) o hacia abajo (90) */
+const giro=p=>p.r==90||p.r==270?p.r:0;
 const nh=p=>lines(p).length*nz(p)*1.35+4;
 /* líneas divisorias: solo dibujo, sin función eléctrica; sin longitud ocupan toda la hoja */
 const isL=t=>t=='lv'||t=='lh',DECO=t=>isL(t)||t=='txt'||t=='nota';
 const le=p=>p.t=='lv'?p.w?[p.x,p.y,p.x,p.y+p.w]:[p.x,15,p.x,172]:p.w?[p.x,p.y,p.x+p.w,p.y]:[10,p.y,287,p.y];
 const mkLine=(a,b)=>{const v=tool=='lv',g=z=>Math.round(z/5)*5,p={t:tool,x:g(v?a[0]:Math.min(a[0],b[0])),y:g(v?Math.min(a[1],b[1]):a[1]),g:'',w:Math.max(20,g(Math.abs(v?b[1]-a[1]:b[0]-a[0])))};fit(p);return p};
-function fit(p){if(isL(p.t)){const g=v=>Math.round(v/5)*5,v=p.t=='lv';if(p.w)p.w=Math.min(v?150:270,Math.max(20,g(p.w)));p.x=Math.max(15,Math.min(g(p.x),285-(!v&&p.w||0)));p.y=Math.max(20,Math.min(g(p.y),170-(v&&p.w||0)));return}if(p.t!='nota')return;while(nh(p)>150&&nw(p)<270)p.w=nw(p)+10;const g=v=>Math.round(v/5)*5;p.x=Math.max(15,Math.min(p.x,Math.floor((285-nw(p))/5)*5));p.y=Math.max(20,Math.min(g(p.y),Math.floor((170-nh(p))/5)*5))}
-const box=p=>{if(isL(p.t)){const e=le(p);return[e[0]-1,e[1]-1,e[2]+1,e[3]+1]}if(p.t=='nota')return[p.x,p.y,p.x+nw(p),p.y+nh(p)];const b=S[p.t].b,a=rot(p,b[0],b[1]),c=rot(p,b[2],b[3]);return[p.x+Math.min(a[0],c[0]),p.y+Math.min(a[1],c[1]),p.x+Math.max(a[0],c[0]),p.y+Math.max(a[1],c[1])]};
+function fit(p){if(isL(p.t)){const g=v=>Math.round(v/5)*5,v=p.t=='lv';if(p.w)p.w=Math.min(v?150:270,Math.max(20,g(p.w)));p.x=Math.max(15,Math.min(g(p.x),285-(!v&&p.w||0)));p.y=Math.max(20,Math.min(g(p.y),170-(v&&p.w||0)));return}if(p.t!='nota')return;const v=giro(p);if(v&&nw(p)>150)p.w=150;while(!v&&nh(p)>150&&nw(p)<270)p.w=nw(p)+10;const g=z=>Math.round(z/5)*5,W=v?nh(p):nw(p),H=v?nw(p):nh(p);p.x=Math.max(15,Math.min(p.x,Math.floor((285-W)/5)*5));p.y=Math.max(20,Math.min(g(p.y),Math.floor((170-H)/5)*5))}
+const box=p=>{if(isL(p.t)){const e=le(p);return[e[0]-1,e[1]-1,e[2]+1,e[3]+1]}if(p.t=='nota')return giro(p)?[p.x,p.y,p.x+nh(p),p.y+nw(p)]:[p.x,p.y,p.x+nw(p),p.y+nh(p)];if(p.t=='txt'){const q={r:giro(p)},a=rot(q,0,-3),c=rot(q,Math.max(6,tw(p.g||'',3.5)),1);return[p.x+Math.min(a[0],c[0]),p.y+Math.min(a[1],c[1]),p.x+Math.max(a[0],c[0]),p.y+Math.max(a[1],c[1])]}const b=S[p.t].b,a=rot(p,b[0],b[1]),c=rot(p,b[2],b[3]);return[p.x+Math.min(a[0],c[0]),p.y+Math.min(a[1],c[1]),p.x+Math.max(a[0],c[0]),p.y+Math.max(a[1],c[1])]};
 const onSeg=(p,a,b)=>(a[0]==b[0]&&p[0]==a[0]&&p[1]>=Math.min(a[1],b[1])&&p[1]<=Math.max(a[1],b[1]))||(a[1]==b[1]&&p[1]==a[1]&&p[0]>=Math.min(a[0],b[0])&&p[0]<=Math.max(a[0],b[0]));
 const onWire=(p,w)=>w.p.some((a,i)=>i&&onSeg(p,w.p[i-1],a)),same=(a,b)=>a[0]==b[0]&&a[1]==b[1],ends=w=>[w.p[0],w.p.at(-1)];
 function demo(){
@@ -456,8 +458,8 @@ function part(i,p,ed,s){
  if(isL(p.t)){const e=le(p);o.push(`<path d="M${e[0]} ${e[1]}L${e[2]} ${e[3]}" fill="none" stroke="#5a6275" stroke-width=".5"${p.s=='solid'?'':' stroke-dasharray="4 2"'}/>`);if(ed)o.push(`<rect data-id="${p.id}" x="${b[0]-1}" y="${b[1]-1}" width="${b[2]-b[0]+2}" height="${b[3]-b[1]+2}" fill="#000" fill-opacity="0"/>`);return o.join('')}
  if(p.t=='nota')o.push(`<rect x="${b[0]}" y="${b[1]}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx="1.2" fill="#fff8d9" stroke="#d6b23c" stroke-width=".3"/>`);else o.push(`<g transform="translate(${p.x} ${p.y}) rotate(${p.r||0})" fill="none" stroke="#111111" color="#111111" stroke-width=".4">${d.h.replace('LENS',p.t=='x'?'#ffffff':LENS[p.l||''][1]).replaceAll('currentColor','#111111')}</g>`);
  const r=refs(i,p),cy=(b[1]+b[3])/2;
- if(p.t=='nota')lines(p).forEach((v,k)=>o.push(t(p.x+2.5,p.y+2+nz(p)*(k*1.35+1),v,nz(p))));
- else if(p.t=='txt')o.push(t(p.x,p.y,p.g,3.5));
+ if(p.t=='nota'){const g=giro(p);o.push(`<g transform="translate(${g==90?b[2]:b[0]} ${g==270?b[3]:b[1]}) rotate(${g})">`,...lines(p).map((v,k)=>t(2.5,2+nz(p)*(k*1.35+1),v,nz(p))),'</g>')}
+ else if(p.t=='txt')o.push(`<g transform="translate(${p.x} ${p.y}) rotate(${giro(p)})">${t(0,0,p.g,3.5)}</g>`);
  else if(p.t=='sig'){const L=p.r==180,x=L?b[0]-1:b[2]+1;o.push(t(x,cy-.2,p.g,3,(L?END:'')+' '+BO),t(x,cy+2.8,r.join(' '),2.1,L?END:''))}
  else if(H){const x=(b[0]+b[2])/2;o.push(t(x,b[1]-3.6,p.g,3,MID+' '+BO),t(x,b[1]-1,[p.d,...(d.k?[]:r)].filter(Boolean).join(' '),2.1,MID));if(d.k)r.forEach((v,k)=>o.push(t(x,b[3]+3+k*2.6,v,2.1,MID)))}
  else{const x=b[0]-1.2;if(p.t!='x'||!s.parts.some(q=>q.t=='x'&&q!=p&&q.g==p.g&&q.y==p.y&&q.x<p.x&&p.x-q.x<=15))o.push(t(p.t=='x'?x+.6:x,p.t=='x'?cy-1.1:cy+.4,p.g,3,END+' '+BO));if(p.d)o.push(t(x,cy+3.2,p.d,2.2,END));
@@ -513,7 +515,7 @@ function ui(){
 const dockQ=matchMedia('(min-width:900px) and (min-height:521px)'),dock=()=>BC.toggle('dock',dockQ.matches);dock();dockQ.addEventListener('change',()=>{dock();ui()});
 function quick(){const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),B=(a,n)=>`<button data-a="${a}">${tr(n)}</button>`,e=$('quick');let h='';
  if(tool||wire||pv>=0)h='';else if(grp.size)h=`<b>${grp.size}</b>`+B('gdup','Duplicar')+B('gcopy','Copiar')+B('del','Borrar')+B('more','Más');
- else if(p)h=`<b>${esc(p.t=='nota'?tr('Nota'):p.g||tr(S[p.t].n))}</b>`+(p.t=='nota'?'':B('rot','Girar'))+B('dup','Duplicar')+B('del','Borrar')+B('more','Más');
+ else if(p)h=`<b>${esc(p.t=='nota'?tr('Nota'):p.g||tr(S[p.t].n))}</b>`+B('rot','Girar')+B('dup','Duplicar')+B('del','Borrar')+B('more','Más');
  else if(w)h=`<b>${tr(w.k?'Puente':'Cable')} ${esc(w.num||'')}</b>`+(w.p.length==3?B('flip','Invertir'):'')+B('avoid','Rodear')+B('del','Borrar')+B('more','Más');
  else if(mode=='wire'||mode=='link')h=`<b></b><button data-a="more"><i style="background:${COL[$('wcol').value]?.[1]}"></i>${tr('Color y sección')}</button>`;
  else if(st.meta.ej&&!multi)h=`<b>${tr('Esto es un ejemplo')}</b>`+B('new','Empezar en blanco');
@@ -526,7 +528,7 @@ function props(){
  {const q=sh().parts.find(x=>x.id==sel);if(q&&isL(q.t)&&!grp.size){const L=[50,100,150];if(q.w&&!L.includes(q.w))L.push(q.w);
   $('p-prop').innerHTML=`<h2>${tr(S[q.t].n)}</h2><div class="f"><label>${tr('Longitud')}<select id="e-w"><option value="">${tr('Toda la hoja')}</option>${L.map(v=>`<option value="${v}" ${v==q.w?'selected':''}>${v} mm</option>`).join('')}</select></label><label>${tr('Trazo')}<select id="e-s"><option value="">${tr('Discontinuo')}</option><option value="solid" ${q.s=='solid'?'selected':''}>${tr('Continuo')}</option></select></label></div><div class="r"><button data-a="rot">${tr('Girar 90°')}</button><button data-a="dup">${tr('Duplicar')}</button><button data-a="del">${tr('Borrar')}</button></div>`;return}
   if(q?.t=='nota'&&!grp.size){const so=(o,v)=>o.map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${tr(n)}</option>`).join(''),W=[40,60,90,120,180];if(!W.includes(nw(q)))W.push(nw(q));
-  $('p-prop').innerHTML=`<h2>${tr('Nota')}</h2><label>${tr('Texto de la nota')}<textarea id="e-g" rows="4" maxlength="1200">${esc(q.g)}</textarea></label><div class="f" style="margin-top:12px"><label>${tr('Ancho')}<select id="e-w">${so(W.map(v=>[v,v+' mm']),nw(q))}</select></label><label>${tr('Tamaño de letra')}<select id="e-z">${so([[2.5,'Pequeña'],[3,'Normal'],[4,'Grande']],nz(q))}</select></label></div><div class="r"><button data-a="dup">${tr('Duplicar')}</button><button data-a="del">${tr('Borrar')}</button></div>`;return}}
+  $('p-prop').innerHTML=`<h2>${tr('Nota')}</h2><label>${tr('Texto de la nota')}<textarea id="e-g" rows="4" maxlength="1200">${esc(q.g)}</textarea></label><div class="f" style="margin-top:12px"><label>${tr('Ancho')}<select id="e-w">${so(W.map(v=>[v,v+' mm']),nw(q))}</select></label><label>${tr('Tamaño de letra')}<select id="e-z">${so([[2.5,'Pequeña'],[3,'Normal'],[4,'Grande']],nz(q))}</select></label></div><div class="r"><button data-a="rot">${tr('Girar 90°')}</button><button data-a="dup">${tr('Duplicar')}</button><button data-a="del">${tr('Borrar')}</button></div>`;return}}
  if(grp.size){$('p-prop').innerHTML=`<h2>${grp.size} ${tr('elementos seleccionados')}</h2><label class="ck"><input type="checkbox" id="ren" checked>${tr('Dar etiquetas nuevas a las copias')}</label><div class="r"><button data-a="gdup">${tr('Duplicar')}</button><button data-a="gcopy">${tr('Copiar')}</button><button data-a="del">${tr('Borrar')}</button><button data-a="all">${tr('Seleccionar todo')}</button></div><p>${tr('Arrastra cualquier elemento seleccionado para mover el grupo. Para copiar en otra hoja, pulsa Copiar, cambia de hoja y pulsa Pegar.')}</p>`;return}
  const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}" ${k==(v||'')?'selected':''}>${tr(x[0])}</option>`).join('');
  $('p-prop').innerHTML=p?`<h2>${tr(S[p.t].n)}</h2><div class="f">${isC(p)||isF(p)||p.t=='x'||p.t=='k3'?`<label>${tr(p.t=='x'?'Regletero':'Relé al que pertenece')}<select id="e-own">${uniq([p.g,...owners(p.t)]).map(g=>`<option ${g==p.g?'selected':''}>${esc(g)}</option>`).join('')}</select></label>`:''}<label>${tr(p.t=='txt'?'Texto':'Etiqueta')}<input id="e-g" value="${esc(p.g)}"></label>${p.t=='txt'?'':`<label>${tr('Función o descripción')}<input id="e-d" value="${esc(p.d)}"></label>`}${S[p.t].pins.some(q=>q[2]!=='')?`<label>${tr('Bornes, separados por comas')}<input id="e-n" value="${esc(pins(p).map(q=>q[2]).join(','))}"></label>`:''}${p.t=='lamp'?`<label>Color<select id="e-l">${opt(LENS,p.l)}</select></label>`:''}</div><div class="r"><button data-a="rot">${tr('Girar 90°')}</button><button data-a="dup">${tr('Duplicar')}</button><button data-a="del">${tr('Borrar')}</button></div><p>${tr('Arrastra el símbolo seleccionado para moverlo. Sus cables lo siguen.')}</p>`
@@ -549,7 +551,7 @@ function act2(a){
  if(a=='del'&&grp.size){edit(()=>{const s=sh();s.parts=s.parts.filter(x=>!grp.has(x.id));s.wires=s.wires.filter(x=>!grp.has(x.id));grp=new Set()});props();return ui()}
  const s=sh(),p=s.parts.find(x=>x.id==sel),w=s.wires.find(x=>x.id==sel);if(!p&&!w)return;edit(()=>{
  if(a=='del'){s.parts=s.parts.filter(x=>x!=p);s.wires=s.wires.filter(x=>x!=w);sel=null}
- if(a=='rot'&&isL(p.t)){p.t=p.t=='lv'?'lh':'lv';fit(p)}else if(a=='rot'&&p.t!='nota')p.r=((p.r||0)+90)%360;
+ if(a=='rot'&&isL(p.t)){p.t=p.t=='lv'?'lh':'lv';fit(p)}else if(a=='rot'&&(p.t=='nota'||p.t=='txt')){p.r={0:270,270:90,90:0}[giro(p)];fit(p)}else if(a=='rot')p.r=((p.r||0)+90)%360;
  if(a=='dup'){const q={...structuredClone(p),id:id(),x:p.x+15,y:p.y};fit(q);s.parts.push(q);sel=q.id}
  if(a=='avoid')reroute(w);
  if(a=='flip'){const[A,m,B]=w.p;w.p[1]=m[0]==A[0]?[B[0],A[1]]:[A[0],B[1]]}});props()}
