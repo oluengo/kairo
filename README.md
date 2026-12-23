@@ -1,10 +1,12 @@
 # kairo
 
-回路, «circuito». Editor de esquemas eléctricos de maniobra y potencia que funciona en el navegador, en móvil y ordenador. Interfaz en castellano y catalán.
+回路, «circuito». Editor de esquemas eléctricos de maniobra y potencia que funciona en el navegador, en móvil y ordenador. Interfaz en castellano, catalán e inglés, con tema claro y oscuro.
+
+**<https://oluengo.github.io/kairo/>**
 
 ## Uso
 
-Abre `index.html` en un navegador. No hay que instalar ni compilar nada. Hace falta conexión para cargar el generador de PDF y la tipografía.
+Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nada. Hace falta conexión para cargar el generador de PDF y la tipografía.
 
 ## Funciones
 
@@ -16,8 +18,8 @@ Abre `index.html` en un navegador. No hay que instalar ni compilar nada. Hace fa
 - Listado de bornas con conexiones, hilos y puentes.
 - Revisión de errores de dibujo.
 - Plantillas: arranque directo, inversor de giro, estrella-triángulo y dos bombas alternadas.
-- Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o ambos.
-- Exportación a PDF en A4 o A3.
+- Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o inglés.
+- Exportación a PDF en A4 o A3, siempre con fondo claro.
 
 ## Datos
 

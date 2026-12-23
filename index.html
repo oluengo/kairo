@@ -2,60 +2,82 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Editor de esquemas eléctricos</title>
-<meta name="claude:search" content="Editor de esquemas eléctricos de maniobra y potencia para móvil y ordenador, en castellano y catalán. Se colocan relés, contactos, pulsadores, señales, puentes y bornas con simbología IEC, se trazan cables de colores, hay plantillas (inversor, estrella-triángulo, bombas), revisión de errores, listado de bornas, cajetín con logo y exportación a PDF. Interfaz clara y minimalista con barra de iconos. Esquemes elèctrics, electrical schematic editor, CAD eléctrico.">
+<meta name="claude:search" content="Editor de esquemas eléctricos de maniobra y potencia para móvil y ordenador, en castellano, catalán e inglés, con tema claro y oscuro. Se colocan relés, contactos, pulsadores, señales, puentes y bornas con simbología IEC, se trazan cables de colores, hay plantillas (inversor, estrella-triángulo, bombas), revisión de errores, listado de bornas, cajetín con logo y exportación a PDF. Interfaz clara y minimalista con barra de iconos. Esquemes elèctrics, electrical schematic editor, CAD eléctrico.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%233155f5%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224.5%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M32 10v12M32 42v12M32 42 20.5 22.5%22/%3E%3C/g%3E%3Cpath d=%22M12 32h11.5%22 stroke=%22%23bcc8ff%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 stroke-dasharray=%221 6.5%22/%3E%3Ccircle cx=%2232%22 cy=%2242%22 r=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#12151f);--ink:light-dark(#12151f,#f0f2f8);--mut:light-dark(#5a6275,#a4adc2);--line:light-dark(#e4e7ef,#2a3042);--zone:light-dark(#f3f5fa,#1d2230);--ac:light-dark(#3155f5,#93a8ff);--on:light-dark(#fff,#10131c);--soft:light-dark(#e9edff,#252e52);--desk:light-dark(#edf0f6,#090b11)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-th=light]{color-scheme:light}:root[data-th=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;display:grid;grid-template:auto auto minmax(0,1fr) minmax(0,44%)/minmax(0,1fr);overflow:hidden}
-body.min{grid-template-rows:auto auto minmax(0,1fr) auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--zone);font-weight:500;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body class="min">
 <style>
-header{display:flex;align-items:center;gap:4px;padding:8px 12px 4px 16px}
-h1{font-size:18px;line-height:1.15;margin:0;flex:1;font-weight:600;letter-spacing:-.02em}
-header button{padding:0 11px;background:none}
-#lang{display:flex;background:var(--zone);border-radius:12px}#lang button{padding:0;width:40px;font-size:14px;color:var(--mut)}
-#lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-header #pdf{background:var(--ac);color:var(--on);font-weight:600;padding:0 16px}
-#tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 6px}
-#tabs button{flex:none;background:none;color:var(--mut);font-size:15px;padding:0 12px}
-#tabs [aria-pressed=true]{color:var(--ac);background:var(--soft)}
+header{display:flex;align-items:center;gap:2px;padding:6px 10px}
+header button{padding:0;width:42px;background:none;display:grid;place-items:center;flex:none}
+header svg,.ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#shsel{flex:1;font-weight:600;background:none;padding:0 4px;text-overflow:ellipsis;max-width:340px;margin-right:auto}
+#lang{width:58px;flex:none;padding:0 4px;background:none;font-size:15px}
+header #pdf{background:var(--ac);color:var(--on);font-weight:600;width:56px;margin-left:4px}
+.sun{display:none}.dk .sun{display:block}.dk .moon{display:none}
 </style>
-<header><h1>Esquemas</h1>
-<div id="lang"><button data-l="es" aria-label="Castellano">ES</button><button data-l="ca" aria-label="Català">CA</button></div>
-<button id="undo" aria-label="Deshacer"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10H8"/></svg></button>
-<button id="redo" aria-label="Rehacer"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h4"/></svg></button>
+<header><select id="shsel" aria-label="Hojas"></select>
+<select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="ca">CA</option><option value="en">EN</option></select>
+<button id="theme" aria-label="Tema claro u oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<button id="undo" aria-label="Deshacer"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10H8"/></svg></button>
+<button id="redo" aria-label="Rehacer"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H8a5 5 0 0 0 0 10h4"/></svg></button>
 <button id="pdf">PDF</button></header>
-<div id="tabs"></div>
 <style>
 #stage{position:relative;background:var(--desk);overflow:hidden}
-#cv{position:absolute;inset:10px 0 0;width:100%;height:calc(100% - 10px);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
-#zoom{position:absolute;right:12px;bottom:22px;display:flex;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px #10183028}
-#multi{position:absolute;left:12px;bottom:22px;display:flex;align-items:center;gap:7px;font-size:14px;background:var(--bg);border-radius:14px;box-shadow:0 4px 18px #10183028;padding:0 14px}#multi[aria-pressed=true]{background:var(--ac);color:var(--on)}
-#zoom button{padding:0;width:44px;background:none;font-size:18px}#zoom #fit{width:auto;padding:0 6px;font-size:14px}
-#hint{display:flex;gap:8px;align-items:center;padding:10px 16px 0;flex:none}#hint span{flex:1;background:var(--soft);border-radius:12px;padding:11px 14px;font-size:14px}#hint button{background:var(--ac);color:var(--on)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+/* hoja oscura solo en pantalla: el PDF usa los atributos originales, siempre claros */
+#cv [fill="#ffffff"]{fill:light-dark(#ffffff,#151926)}#cv [stroke="#ffffff"]{stroke:light-dark(#ffffff,#151926)}
+#cv [fill="#111111"]{fill:light-dark(#111111,#e8ebf5)}#cv [stroke="#111111"]{stroke:light-dark(#111111,#e8ebf5)}
+#cv [fill="#12151f"]{fill:light-dark(#12151f,#56607c)}#cv [stroke="#12151f"]{stroke:light-dark(#12151f,#56607c)}
+#cv [fill="#eef1f8"]{fill:light-dark(#eef1f8,#1f2536)}#cv [stroke="#eef1f8"]{stroke:light-dark(#eef1f8,#1f2536)}
+#cv [fill="#c3cad9"]{fill:light-dark(#c3cad9,#39425a)}#cv [stroke="#c3cad9"]{stroke:light-dark(#c3cad9,#39425a)}
+#cv [fill="#d9dde8"]{fill:light-dark(#d9dde8,#2c3448)}#cv [stroke="#d9dde8"]{stroke:light-dark(#d9dde8,#2c3448)}
+#cv [fill="#9aa6c8"]{fill:light-dark(#9aa6c8,#3c4766)}#cv [stroke="#9aa6c8"]{stroke:light-dark(#9aa6c8,#3c4766)}
+#cv [fill="#8a4b1f"]{fill:light-dark(#8a4b1f,#cf8a58)}#cv [stroke="#8a4b1f"]{stroke:light-dark(#8a4b1f,#cf8a58)}
+#cv [fill="#7d838c"]{fill:light-dark(#7d838c,#a6adb8)}#cv [stroke="#7d838c"]{stroke:light-dark(#7d838c,#a6adb8)}
+#cv [fill="#15308f"]{fill:light-dark(#15308f,#7f9bff)}#cv [stroke="#15308f"]{stroke:light-dark(#15308f,#7f9bff)}
+#cv [fill="#d3202a"]{fill:light-dark(#d3202a,#ff6b70)}#cv [stroke="#d3202a"]{stroke:light-dark(#d3202a,#ff6b70)}
+#cv [fill="#1c9a3c"]{fill:light-dark(#1c9a3c,#3fc463)}#cv [stroke="#1c9a3c"]{stroke:light-dark(#1c9a3c,#3fc463)}
+#cv [fill="#7b35b5"]{fill:light-dark(#7b35b5,#bd8cf0)}#cv [stroke="#7b35b5"]{stroke:light-dark(#7b35b5,#bd8cf0)}
+#cv [fill="#3155f5"]{fill:light-dark(#3155f5,#7d95ff)}#cv [stroke="#3155f5"]{stroke:light-dark(#3155f5,#7d95ff)}
+#cv [fill="#fdecec"]{fill:light-dark(#fdecec,#43202a)}#cv [stroke="#fdecec"]{stroke:light-dark(#fdecec,#43202a)}
+#cv [fill="#c4242f"]{fill:light-dark(#c4242f,#ff9097)}#cv [stroke="#c4242f"]{stroke:light-dark(#c4242f,#ff9097)}
+#cv [fill="#8fe0a4"]{fill:light-dark(#8fe0a4,#1f7a3a)}#cv [stroke="#8fe0a4"]{stroke:light-dark(#8fe0a4,#1f7a3a)}
+#cv [fill="#ff9a9a"]{fill:light-dark(#ff9a9a,#a82a33)}#cv [stroke="#ff9a9a"]{stroke:light-dark(#ff9a9a,#a82a33)}
+#cv [fill="#ffd06b"]{fill:light-dark(#ffd06b,#8a5f0c)}#cv [stroke="#ffd06b"]{stroke:light-dark(#ffd06b,#8a5f0c)}
+#cv [fill="#9cc8ff"]{fill:light-dark(#9cc8ff,#2459a8)}#cv [stroke="#9cc8ff"]{stroke:light-dark(#9cc8ff,#2459a8)}
+
+.fl{position:absolute;bottom:10px;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #10183030}
+#zoom{right:10px;display:flex;overflow:hidden}
+#zoom button{padding:0;width:44px;background:none;font-size:20px;display:grid;place-items:center;border-radius:0}
+#multi{left:10px;padding:0;width:44px;display:grid;place-items:center}#multi[aria-pressed=true]{background:var(--ac);color:var(--on)}
 </style>
-<div id="stage"><svg id="cv" preserveAspectRatio="xMidYMin meet" aria-label="Hoja del esquema"></svg>
-<button id="multi" aria-pressed="false"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2.4"><rect x="2" y="2" width="16" height="16" rx="3"/></svg>Varios</button><div id="zoom"><button id="zo" aria-label="Alejar">−</button><button id="fit">Ajustar</button><button id="zi" aria-label="Acercar">+</button></div></div>
+<div id="stage"><svg id="cv" preserveAspectRatio="xMidYMid meet" aria-label="Hoja del esquema"></svg>
+<button id="multi" class="fl ic" aria-pressed="false" aria-label="Seleccionar varios"><svg viewBox="0 0 20 20" stroke-dasharray="3 2.4"><rect x="2" y="2" width="16" height="16" rx="3"/></svg></button>
+<div id="zoom" class="fl ic"><button id="zo" aria-label="Alejar">−</button><button id="fit" aria-label="Ver hoja entera o ampliada"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zi" aria-label="Acercar">+</button></div></div>
 <style>
-aside{display:flex;flex-direction:column;background:var(--bg);border-radius:20px 20px 0 0;margin-top:-12px;position:relative;box-shadow:0 -6px 24px #1018301a}
-#modes{order:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 6px;border-top:1px solid var(--line);flex:none}
-#modes button{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 0;min-height:54px;background:none;font-size:13px;letter-spacing:-.01em;color:var(--mut)}
-#modes svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+aside{position:relative;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line)}
+#hint{display:flex;gap:8px;align-items:center;padding:6px 10px 0 14px;font-size:14px;flex:none}#hint span{flex:1}#hint button{background:var(--ac);color:var(--on);min-height:40px}
+#own{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 14px 0;flex:none;font-size:14px}#own>*{flex:none}#own button{min-height:40px}#own [aria-pressed=true]{background:var(--ac);color:var(--on)}
+#quick{display:flex;gap:4px;align-items:center;padding:6px 10px 0 14px;flex:none}#quick b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#quick button{padding:0 13px;font-size:14px;flex:none;display:flex;align-items:center;gap:8px}#quick i{width:14px;height:14px;border-radius:50%}
+#modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:2px 6px;flex:none}
+#modes button{display:grid;justify-items:center;align-content:center;gap:1px;padding:2px 0;min-height:50px;background:none;font-size:13px;letter-spacing:-.01em;color:var(--mut)}
+#modes svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #modes [aria-pressed=true]{color:var(--ac)}
-#own{order:1;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;border-top:1px solid var(--line);flex:none;font-size:14px}#own>*{flex:none}#own [aria-pressed=true]{background:var(--ac);color:var(--on)}
-.ck{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}.ck input{width:22px;min-height:22px;accent-color:var(--ac)}
-#chk{display:grid;gap:6px;margin-top:10px}#chk button{text-align:start;font-weight:400;font-size:15px;padding:9px 14px}#chk b{margin-inline-end:6px}.err b{color:light-dark(#c4242f,#ff9097)}.war b{color:light-dark(#9a5b00,#ffc266)}#p-file h2:not(:first-child){margin-top:22px}
+.p{position:absolute;left:0;right:0;bottom:100%;max-height:56vh;overflow:auto;padding:14px 16px 16px;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #10183033}
 .min .p{display:none}
-.p{overflow:auto;padding:14px 16px 16px;flex:1}
 .p h2{font-size:17px;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
 #cats{display:flex;gap:6px;overflow-x:auto;margin:-14px -16px 0;padding:12px 16px 10px;position:sticky;top:-14px;background:var(--bg);z-index:1}
 #cats button{flex:none;font-size:14px;padding:0 14px;border-radius:22px}#cats [aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -65,16 +87,24 @@ aside{display:flex;flex-direction:column;background:var(--bg);border-radius:20px
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mut);align-content:end}
 input,select{width:100%;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:12px;background:var(--zone);color:var(--ink);font-size:16px}
-input:focus,select:focus{border-color:var(--ac);outline:0;background:var(--bg)}
+option{background:var(--bg);color:var(--ink)}
+input:focus,.p select:focus{border-color:var(--ac);outline:0;background:var(--bg)}
 input[type=file]{padding:10px}
 .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}[data-a=del],#delsh{color:light-dark(#c4242f,#ff9097)}
 .p p{margin:12px 0 0;font-size:14px;color:var(--mut);max-width:62ch}
-@media(min-width:900px){body,body.min{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 400px}header{grid-column:1/-1}#tabs{grid-column:1/-1;border-bottom:1px solid var(--line)}aside{border-radius:0;margin:0;box-shadow:none;border-left:1px solid var(--line)}#modes{order:0;border:0;border-bottom:1px solid var(--line)}.min .p{display:block}}
+.ck{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:44px}.ck input{width:22px;min-height:22px;accent-color:var(--ac)}
+#chk{display:grid;gap:6px;margin-top:10px}#chk button{text-align:start;font-weight:400;font-size:15px;padding:9px 14px}#chk b{margin-inline-end:6px}.err b{color:light-dark(#c4242f,#ff9097)}.war b{color:light-dark(#9a5b00,#ffc266)}#p-file h2:not(:first-child){margin-top:22px}
+/* móvil apaisado: iconos a la derecha y hoja a todo lo alto */
+@media(max-height:520px) and (min-width:560px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}header{grid-column:1/-1;padding:0 10px}aside{border:0;border-left:1px solid var(--line);flex-direction:row}
+#modes{grid-template-columns:62px;grid-auto-rows:minmax(0,1fr);order:9;padding:0}#modes button{min-height:0;font-size:12px}#modes svg{width:20px;height:20px}
+.p{left:auto;right:100%;bottom:0;top:0;width:min(340px,60vw);max-height:none;border-radius:20px 0 0 20px}
+#hint,#quick,#own{position:absolute;right:calc(100% + 8px);top:8px;background:var(--bg);border-radius:14px;padding:6px 8px 6px 14px;white-space:nowrap;box-shadow:0 3px 14px #10183030;max-width:70vw}#quick:not([hidden])~#none{}#own{top:62px}}
+@media(min-width:900px) and (min-height:521px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 400px}header{grid-column:1/-1;border-bottom:1px solid var(--line)}aside{border:0;border-left:1px solid var(--line)}#modes{order:-1;border-bottom:1px solid var(--line)}.p,.min .p{display:block;position:static;flex:1;max-height:none;border-radius:0;box-shadow:none}#quick{display:none}#hint,#own{padding-block:10px 0}}
 </style>
 <aside>
 <div id="hint" hidden><span id="msg" role="status"></span><button id="done">Terminar</button></div>
-<div id="own" hidden></div>
-<div id="modes"><button data-m="sym"><svg><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>Símbolos</button><button data-m="wire"><svg><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5v12h5"/></svg>Cable</button><button data-m="link"><svg><circle cx="5" cy="16" r="2"/><circle cx="19" cy="16" r="2"/><path d="M5 14c0-9 14-9 14 0"/></svg>Puente</button><button data-m="prop"><svg><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Editar</button><button data-m="meta"><svg><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18M12 13v6"/></svg>Cajetín</button><button data-m="file"><svg><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Archivo</button></div>
+<div id="own" hidden></div><div id="quick" hidden></div>
+<div id="modes"><button data-m="sym"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>Símbolos</button><button data-m="wire"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5v12h5"/></svg>Cable</button><button data-m="link"><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="2"/><circle cx="19" cy="16" r="2"/><path d="M5 14c0-9 14-9 14 0"/></svg>Puente</button><button data-m="prop"><svg viewBox="0 0 24 24"><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Editar</button><button data-m="meta"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18M12 13v6"/></svg>Cajetín</button><button data-m="file"><svg viewBox="0 0 24 24"><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Archivo</button></div>
 <div class="p" id="p-sym"><div id="cats"></div><div class="g" id="pal"></div></div>
 <div class="p" id="p-wire" hidden><div class="f"><label>Color del conductor<select id="wcol"></select></label><label>Sección (mm²)<input id="wsec" inputmode="decimal" placeholder="1,5"></label></div>
 <p>Toca el inicio y después el destino. El trazo termina solo al llegar a un borne o a otro cable. Para acabar en vacío, pulsa Terminar.</p></div>
@@ -96,8 +126,10 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const COL={negro:['Negro (fase / potencia)','#111111'],marron:['Marrón (fase)','#8a4b1f'],gris:['Gris (fase)','#7d838c'],azulc:['Azul claro (neutro)','#1f9be0'],pe:['Verde-amarillo (tierra)','#1c9a3c'],rojo:['Rojo (mando CA)','#d3202a'],azulo:['Azul oscuro (mando CC)','#15308f'],naranja:['Naranja (tensión externa)','#e8730c'],blanco:['Violeta','#7b35b5']};
 const LENS={'':['Sin color','none'],verde:['Verde','#8fe0a4'],rojo:['Rojo','#ff9a9a'],ambar:['Ámbar','#ffd06b'],azul:['Azul','#9cc8ff']};
 /* --- idioma: castellano es la clave, catalán la traducción --- */
-let LG='es';
-const CA={"Varios": "Diversos", "Revisión": "Revisió", "Revisar esquema": "Revisa l'esquema", "Plantillas": "Plantilles", "Sustituyen el esquema abierto y conservan empresa, logo y autor.": "Substitueixen l'esquema obert i conserven l'empresa, el logo i l'autor.", "Hojas": "Fulls", "Proyecto": "Projecte", "Listado de bornas": "Llistat de borns", "Incluir": "Inclou", "No incluir": "No incloguis", "Bornas": "Borns", "El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.": "L'exemple i les plantilles són orientatius. Un tècnic competent ha de revisar el disseny abans de muntar-lo.", "Arrastra un recuadro o toca elementos": "Arrossega un requadre o toca elements", "elementos seleccionados": "elements seleccionats", "Dar etiquetas nuevas a las copias": "Dona etiquetes noves a les còpies", "Copiar": "Copia", "Pegar": "Enganxa", "Seleccionar todo": "Selecciona-ho tot", "Arrastra cualquier elemento seleccionado para mover el grupo. Para copiar en otra hoja, pulsa Copiar, cambia de hoja y pulsa Pegar.": "Arrossega qualsevol element seleccionat per moure el grup. Per copiar-lo a un altre full, prem Copia, canvia de full i prem Enganxa.", "Copiado. Cambia de hoja y pulsa Pegar en Editar.": "Copiat. Canvia de full i prem Enganxa a Edita.", "Relé": "Relé", "Regletero": "Regleter", "nuevo": "nou", "Relé al que pertenece": "Relé al qual pertany", "Arrastra un tramo del cable para desplazarlo, o uno de sus extremos para conectarlo en otro sitio.": "Arrossega un tram del cable per desplaçar-lo, o un dels extrems per connectar-lo en un altre lloc.", "Plantilla cargada. Puedes volver atrás con Deshacer.": "Plantilla carregada. Pots tornar enrere amb Desfés.", "Conexión superior": "Connexió superior", "Conexión inferior": "Connexió inferior", "Hilo": "Fil", "Puente con": "Pont amb", "Error": "Error", "Aviso": "Avís", "hoja": "full", "Sin errores de dibujo.": "Sense errors de dibuix.", "Revisa etiquetas, bornes y conexiones. No comprueba si el circuito funciona ni si es seguro.": "Revisa etiquetes, borns i connexions. No comprova si el circuit funciona ni si és segur.", "bornes sin conectar": "borns sense connectar", "señal sin pareja": "senyal sense parella", "borna repetida": "born de regleter repetit", "Símbolo sin etiqueta": "Símbol sense etiqueta", "contacto sin bobina": "contacte sense bobina", "contacto sin relé térmico": "contacte sense relé tèrmic", "bobina sin contactos": "bobina sense contactes", "bobina repetida": "bobina repetida", "etiqueta repetida": "etiqueta repetida", "borne repetido": "born repetit", "Cable con un extremo suelto": "Cable amb un extrem solt", "Fase y neutro unidos (según colores)": "Fase i neutre units (segons els colors)", "Tierra unida a otro conductor (según colores)": "Terra unida a un altre conductor (segons els colors)", "Equipos": "Equips", "Boya de nivel NA": "Boia de nivell NA", "Boya de nivel NC": "Boia de nivell NC", "Sonda de nivel": "Sonda de nivell", "Variador": "Variador", "Arrancador suave": "Arrencador suau", "Relé de seguridad": "Relé de seguretat", "Relé de nivel": "Relé de nivell", "PLC 8E/6S": "PLC 8E/6S", "Toma de corriente": "Presa de corrent", "Motor 6 bornes": "Motor 6 borns", "Arranque directo": "Arrencada directa", "Inversor de giro": "Inversor de gir", "Estrella-triángulo": "Estrella-triangle", "Arranque estrella-triángulo": "Arrencada estrella-triangle", "Dos bombas alternadas": "Dues bombes alternades", "Motor de ejemplo": "Motor d'exemple", "Bombeo de ejemplo": "Bombament d'exemple", "Derecha": "Dreta", "Izquierda": "Esquerra", "Enclavamiento": "Enclavament", "Protección": "Protecció", "Línea": "Línia", "Triángulo": "Triangle", "Estrella": "Estrella", "Estrella 5-10 s": "Estrella 5-10 s", "Automático": "Automàtic", "Nivel marcha": "Nivell marxa", "Nivel alto": "Nivell alt", "Demanda": "Demanda", "Alternancia": "Alternança", "Térmico 1": "Tèrmic 1", "Térmico 2": "Tèrmic 2",
+let LG=/^(ca|en)/.exec(navigator.language||'')?.[0]||'es';
+const EN={"Hojas": "Sheets", "Idioma": "Language", "Tema claro u oscuro": "Light or dark theme", "Deshacer": "Undo", "Rehacer": "Redo", "Hoja del esquema": "Schematic sheet", "Seleccionar varios": "Select several", "Alejar": "Zoom out", "Acercar": "Zoom in", "Ver hoja entera o ampliada": "Whole sheet or enlarged", "Terminar": "Finish", "Cancelar": "Cancel", "Símbolos": "Symbols", "Cable": "Wire", "Puente": "Bridge", "Editar": "Edit", "Cajetín": "Title", "Archivo": "File", "Más": "More", "Color y sección": "Colour and size", "Invertir": "Flip", "Girar": "Rotate", "Color del conductor": "Conductor colour", "Sección (mm²)": "Size (mm²)", "Toca el inicio y después el destino. El trazo termina solo al llegar a un borne o a otro cable. Para acabar en vacío, pulsa Terminar.": "Tap the start, then the destination. The wire ends by itself when it reaches a pin or another wire. To leave it loose, press Finish.", "Quitar logo": "Remove logo", "Nombre de la hoja": "Sheet name", "Tamaño del PDF": "PDF size", "A4 horizontal": "A4 landscape", "A3 horizontal": "A3 landscape", "Numerar hilos": "Number wires", "Añadir hoja": "Add sheet", "Borrar hoja": "Delete sheet", "Guardar proyecto": "Save project", "Abrir proyecto": "Open project", "Nuevo vacío": "New blank", "El trabajo se guarda en este navegador. Usa Guardar proyecto para tener una copia o pasarlo a otro dispositivo.": "Your work is kept in this browser. Use Save project to keep a copy or move it to another device.", "Relés y contactos": "Relays and contacts", "Relés completos y dobles": "Complete and double relays", "Mando y señales": "Control and signals", "Equipos": "Devices", "Bornas y conexiones": "Terminals and links", "Protección y potencia": "Protection and power", "Contacto NA": "NO contact", "Contacto NC": "NC contact", "Conmutado": "Changeover", "Bobina": "Coil", "Relé temp. conexión": "On-delay relay", "Relé temp. desconexión": "Off-delay relay", "NA temporizado": "Timed NO", "NC temporizado": "Timed NC", "Contactor 3P": "3P contactor", "Relé completo 1 conm.": "Full relay, 1 CO", "Relé completo 2 conm.": "Full relay, 2 CO", "Relé completo 4 conm.": "Full relay, 4 CO", "Doble NA+NA": "Double NO+NO", "Doble NA+NC": "Double NO+NC", "Biestable (2 bobinas)": "Latching (2 coils)", "Telerruptor": "Impulse relay", "Pulsador NA": "NO push button", "Pulsador NC": "NC push button", "Seta emergencia": "Emergency stop", "Selector": "Selector", "Final carrera NA": "NO limit switch", "Final carrera NC": "NC limit switch", "Detector NA": "NO sensor", "Boya de nivel NA": "NO float switch", "Boya de nivel NC": "NC float switch", "Sonda de nivel": "Level probe", "Piloto": "Pilot light", "Zumbador": "Buzzer", "Electroválvula": "Solenoid valve", "Señal a otra hoja": "Link to other sheet", "Borna": "Terminal", "Tierra (PE)": "Earth (PE)", "E/S de PLC": "PLC I/O", "Texto": "Text", "Fusible": "Fuse", "Magnetotérmico 1P": "1P breaker", "Magnetotérmico 2P": "2P breaker", "Magnetotérmico 3P": "3P breaker", "Diferencial 2P": "2P RCD", "Diferencial 4P": "4P RCD", "Relé térmico 3P": "3P overload relay", "Térmico NC 95-96": "Overload NC 95-96", "Térmico NA 97-98": "Overload NO 97-98", "Motor trifásico": "Three-phase motor", "Motor monofásico": "Single-phase motor", "Motor 6 bornes": "6-terminal motor", "Fuente CA/CC": "AC/DC supply", "Transformador": "Transformer", "Variador": "Variable speed drive", "Arrancador suave": "Soft starter", "Relé de seguridad": "Safety relay", "Relé de nivel": "Level relay", "PLC 8E/6S": "PLC 8I/6O", "Toma de corriente": "Socket outlet", "Negro (fase / potencia)": "Black (phase / power)", "Marrón (fase)": "Brown (phase)", "Gris (fase)": "Grey (phase)", "Azul claro (neutro)": "Light blue (neutral)", "Verde-amarillo (tierra)": "Green-yellow (earth)", "Rojo (mando CA)": "Red (AC control)", "Azul oscuro (mando CC)": "Dark blue (DC control)", "Naranja (tensión externa)": "Orange (external supply)", "Violeta": "Violet", "Sin color": "No colour", "Verde": "Green", "Rojo": "Red", "Ámbar": "Amber", "Azul": "Blue", "Empresa": "Company", "Maniobra": "Control circuit", "Proyecto / máquina": "Project / machine", "Cliente": "Client", "Autor": "Author", "Revisado por": "Checked by", "Revisado": "Checked", "Fecha": "Date", "Año": "Year", "Tensión de potencia": "Power voltage", "Tensión de mando": "Control voltage", "Nº de plano": "Drawing no.", "Revisión": "Revision", "Nº de plano / revisión": "Drawing no. / revision", "Contenido": "Content", "Hoja": "Sheet", "de": "of", "Logo de empresa": "Company logo", "Logo o sello (imagen)": "Logo or stamp (image)", "Aviso de uso interno": "Internal use notice", "Sin aviso": "No notice", "En castellano": "In Spanish", "En catalán": "In Catalan", "En inglés": "In English", "Castellano y catalán": "Spanish and Catalan", "Etiqueta": "Tag", "Función o descripción": "Function or description", "Bornes, separados por comas": "Pins, comma separated", "Color": "Colour", "Girar 90°": "Rotate 90°", "Duplicar": "Duplicate", "Borrar": "Delete", "Invertir esquina": "Flip corner", "Número de hilo": "Wire number", "Arrastra el símbolo seleccionado para moverlo. Sus cables lo siguen.": "Drag the selected symbol to move it. Its wires follow.", "Toca un símbolo o un cable de la hoja para editarlo. Los círculos rosas marcan bornes sin conectar; no salen en el PDF.": "Tap a symbol or wire on the sheet to edit it. Pink circles mark unconnected pins; they are not in the PDF.", "Toca el siguiente punto": "Tap the next point", "Toca la hoja para colocar": "Tap the sheet to place", "Toca el punto de inicio": "Tap the start point", "No se pudo leer la imagen. Prueba con PNG o JPG.": "The image could not be read. Try PNG or JPG.", "Debe quedar al menos una hoja.": "At least one sheet must remain.", "El archivo no es un proyecto válido.": "The file is not a valid project.", "La descarga no está disponible en esta vista. Abre la página completa en Claude.": "Downloads are not available in this view. Open the full page in Claude.", "Archivo listo": "File ready", "Esta app no puede guardar archivos. Abre la página en Chrome.": "This app cannot save files. Open the page in Chrome.", "No se guardó el archivo. Puedes volver a intentarlo.": "The file was not saved. You can try again.", "Generando PDF…": "Creating PDF…", "Falta cargar el generador de PDF. Revisa la conexión y recarga.": "The PDF generator has not loaded. Check your connection and reload.", "No se pudo generar el PDF.": "The PDF could not be created.", "Potencia": "Power", "Mando": "Control", "Guardamotor": "Motor breaker", "Bomba": "Pump", "Fuente": "Supply", "Nivel": "Level", "Relé nivel": "Level relay", "Emergencia": "Emergency", "Paro": "Stop", "Marcha": "Start", "Térmico": "Overload", "Arranque directo de motor con enclavamiento": "Direct-on-line motor starter with latching", "Bomba de ejemplo": "Sample pump", "230 V CA / 24 V CC": "230 V AC / 24 V DC", "230 V CA": "230 V AC", "24 V CC": "24 V DC", "Revisar esquema": "Check schematic", "Plantillas": "Templates", "Sustituyen el esquema abierto y conservan empresa, logo y autor.": "They replace the open schematic and keep company, logo and author.", "Proyecto": "Project", "Listado de bornas": "Terminal list", "Incluir": "Include", "No incluir": "Leave out", "Bornas": "Terminals", "El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.": "The sample and templates are for guidance. A competent technician must check the design before it is built.", "Arrastra un recuadro o toca elementos": "Drag a box or tap items", "elementos seleccionados": "items selected", "Dar etiquetas nuevas a las copias": "Give copies new tags", "Copiar": "Copy", "Pegar": "Paste", "Seleccionar todo": "Select all", "Arrastra cualquier elemento seleccionado para mover el grupo. Para copiar en otra hoja, pulsa Copiar, cambia de hoja y pulsa Pegar.": "Drag any selected item to move the group. To copy to another sheet, press Copy, change sheet and press Paste.", "Copiado. Cambia de hoja y pulsa Pegar en Editar.": "Copied. Change sheet and press Paste.", "Relé": "Relay", "Regletero": "Terminal strip", "nuevo": "new", "Relé al que pertenece": "Relay it belongs to", "Arrastra un tramo del cable para desplazarlo, o uno de sus extremos para conectarlo en otro sitio.": "Drag a stretch of the wire to shift it, or one of its ends to connect it elsewhere.", "Plantilla cargada. Puedes volver atrás con Deshacer.": "Template loaded. You can go back with Undo.", "Conexión superior": "Upper connection", "Conexión inferior": "Lower connection", "Hilo": "Wire", "Puente con": "Bridged to", "Error": "Error", "Aviso": "Notice", "hoja": "sheet", "Sin errores de dibujo.": "No drawing errors.", "Revisa etiquetas, bornes y conexiones. No comprueba si el circuito funciona ni si es seguro.": "Checks tags, pins and connections. It does not check whether the circuit works or is safe.", "bornes sin conectar": "unconnected pins", "señal sin pareja": "link without a match", "borna repetida": "repeated terminal", "Símbolo sin etiqueta": "Symbol without a tag", "contacto sin bobina": "contact without a coil", "contacto sin relé térmico": "contact without an overload relay", "bobina sin contactos": "coil without contacts", "bobina repetida": "repeated coil", "etiqueta repetida": "repeated tag", "borne repetido": "repeated pin", "Cable con un extremo suelto": "Wire with a loose end", "Fase y neutro unidos (según colores)": "Phase and neutral joined (by colour)", "Tierra unida a otro conductor (según colores)": "Earth joined to another conductor (by colour)", "Arranque directo": "Direct-on-line starter", "Inversor de giro": "Reversing starter", "Estrella-triángulo": "Star-delta", "Arranque estrella-triángulo": "Star-delta starter", "Dos bombas alternadas": "Two alternating pumps", "Motor de ejemplo": "Sample motor", "Bombeo de ejemplo": "Sample pumping station", "Derecha": "Forward", "Izquierda": "Reverse", "Enclavamiento": "Interlock", "Protección": "Protection", "Línea": "Line", "Triángulo": "Delta", "Estrella": "Star", "Estrella 5-10 s": "Star 5-10 s", "Automático": "Automatic", "Nivel marcha": "Start level", "Nivel alto": "High level", "Demanda": "Demand", "Alternancia": "Alternation", "Térmico 1": "Overload 1", "Térmico 2": "Overload 2", "Bomba 1": "Pump 1", "Bomba 2": "Pump 2", "NA": "NO", "NA+NA": "NO+NO", "NA+NC": "NO+NC", "SEÑAL": "SIGNAL"};
+const CA={"Idioma": "Idioma", "Tema claro u oscuro": "Tema clar o fosc", "Seleccionar varios": "Selecciona diversos", "Ver hoja entera o ampliada": "Full sencer o ampliat", "Más": "Més", "Color y sección": "Color i secció", "Invertir": "Inverteix", "Girar": "Gira", "En inglés": "En anglès", "Castellano y catalán": "Castellà i català", "SEÑAL": "SENYAL", "Copiado. Cambia de hoja y pulsa Pegar en Editar.": "Copiat. Canvia de full i prem Enganxa.",
+"Varios": "Diversos", "Revisión": "Revisió", "Revisar esquema": "Revisa l'esquema", "Plantillas": "Plantilles", "Sustituyen el esquema abierto y conservan empresa, logo y autor.": "Substitueixen l'esquema obert i conserven l'empresa, el logo i l'autor.", "Hojas": "Fulls", "Proyecto": "Projecte", "Listado de bornas": "Llistat de borns", "Incluir": "Inclou", "No incluir": "No incloguis", "Bornas": "Borns", "El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.": "L'exemple i les plantilles són orientatius. Un tècnic competent ha de revisar el disseny abans de muntar-lo.", "Arrastra un recuadro o toca elementos": "Arrossega un requadre o toca elements", "elementos seleccionados": "elements seleccionats", "Dar etiquetas nuevas a las copias": "Dona etiquetes noves a les còpies", "Copiar": "Copia", "Pegar": "Enganxa", "Seleccionar todo": "Selecciona-ho tot", "Arrastra cualquier elemento seleccionado para mover el grupo. Para copiar en otra hoja, pulsa Copiar, cambia de hoja y pulsa Pegar.": "Arrossega qualsevol element seleccionat per moure el grup. Per copiar-lo a un altre full, prem Copia, canvia de full i prem Enganxa.", "Relé": "Relé", "Regletero": "Regleter", "nuevo": "nou", "Relé al que pertenece": "Relé al qual pertany", "Arrastra un tramo del cable para desplazarlo, o uno de sus extremos para conectarlo en otro sitio.": "Arrossega un tram del cable per desplaçar-lo, o un dels extrems per connectar-lo en un altre lloc.", "Plantilla cargada. Puedes volver atrás con Deshacer.": "Plantilla carregada. Pots tornar enrere amb Desfés.", "Conexión superior": "Connexió superior", "Conexión inferior": "Connexió inferior", "Hilo": "Fil", "Puente con": "Pont amb", "Error": "Error", "Aviso": "Avís", "hoja": "full", "Sin errores de dibujo.": "Sense errors de dibuix.", "Revisa etiquetas, bornes y conexiones. No comprueba si el circuito funciona ni si es seguro.": "Revisa etiquetes, borns i connexions. No comprova si el circuit funciona ni si és segur.", "bornes sin conectar": "borns sense connectar", "señal sin pareja": "senyal sense parella", "borna repetida": "born de regleter repetit", "Símbolo sin etiqueta": "Símbol sense etiqueta", "contacto sin bobina": "contacte sense bobina", "contacto sin relé térmico": "contacte sense relé tèrmic", "bobina sin contactos": "bobina sense contactes", "bobina repetida": "bobina repetida", "etiqueta repetida": "etiqueta repetida", "borne repetido": "born repetit", "Cable con un extremo suelto": "Cable amb un extrem solt", "Fase y neutro unidos (según colores)": "Fase i neutre units (segons els colors)", "Tierra unida a otro conductor (según colores)": "Terra unida a un altre conductor (segons els colors)", "Equipos": "Equips", "Boya de nivel NA": "Boia de nivell NA", "Boya de nivel NC": "Boia de nivell NC", "Sonda de nivel": "Sonda de nivell", "Variador": "Variador", "Arrancador suave": "Arrencador suau", "Relé de seguridad": "Relé de seguretat", "Relé de nivel": "Relé de nivell", "PLC 8E/6S": "PLC 8E/6S", "Toma de corriente": "Presa de corrent", "Motor 6 bornes": "Motor 6 borns", "Arranque directo": "Arrencada directa", "Inversor de giro": "Inversor de gir", "Estrella-triángulo": "Estrella-triangle", "Arranque estrella-triángulo": "Arrencada estrella-triangle", "Dos bombas alternadas": "Dues bombes alternades", "Motor de ejemplo": "Motor d'exemple", "Bombeo de ejemplo": "Bombament d'exemple", "Derecha": "Dreta", "Izquierda": "Esquerra", "Enclavamiento": "Enclavament", "Protección": "Protecció", "Línea": "Línia", "Triángulo": "Triangle", "Estrella": "Estrella", "Estrella 5-10 s": "Estrella 5-10 s", "Automático": "Automàtic", "Nivel marcha": "Nivell marxa", "Nivel alto": "Nivell alt", "Demanda": "Demanda", "Alternancia": "Alternança", "Térmico 1": "Tèrmic 1", "Térmico 2": "Tèrmic 2",
 'Esquemas':'Esquemes','Deshacer':'Desfés','Rehacer':'Refés','Hoja del esquema':"Full de l'esquema",'Terminar':'Acaba','Cancelar':'Cancel·la','Alejar':'Allunya','Acercar':'Apropa','Ajustar':'Ajusta','Símbolos':'Símbols','Cable':'Cable','Puente':'Pont','Editar':'Edita','Cajetín':'Caixetí','Archivo':'Fitxer',
 'Color del conductor':'Color del conductor','Sección (mm²)':'Secció (mm²)','Toca el inicio y después el destino. El trazo termina solo al llegar a un borne o a otro cable. Para acabar en vacío, pulsa Terminar.':"Toca l'inici i després la destinació. El traç s'acaba sol en arribar a un born o a un altre cable. Per acabar-lo sense connectar, prem Acaba.",
 'Quitar logo':'Treu el logo','Nombre de la hoja':'Nom del full','Tamaño del PDF':'Mida del PDF','A4 horizontal':'A4 horitzontal','A3 horizontal':'A3 horitzontal','Numerar hilos':'Numera els fils','Añadir hoja':'Afegeix un full','Borrar hoja':'Esborra el full','Guardar proyecto':'Desa el projecte','Abrir proyecto':'Obre un projecte','Nuevo vacío':'Nou en blanc','Cargar ejemplo':"Carrega l'exemple",
@@ -110,9 +142,9 @@ const CA={"Varios": "Diversos", "Revisión": "Revisió", "Revisar esquema": "Rev
 'Etiqueta':'Etiqueta','Función o descripción':'Funció o descripció','Bornes, separados por comas':'Borns, separats per comes','Color':'Color','Girar 90°':'Gira 90°','Duplicar':'Duplica','Borrar':'Esborra','Invertir esquina':'Inverteix la cantonada','Número de hilo':'Número de fil','Arrastra el símbolo seleccionado para moverlo. Sus cables lo siguen.':'Arrossega el símbol seleccionat per moure’l. Els cables el segueixen.','Toca un símbolo o un cable de la hoja para editarlo. Los círculos rosas marcan bornes sin conectar; no salen en el PDF.':'Toca un símbol o un cable del full per editar-lo. Els cercles roses marquen borns sense connectar; no surten al PDF.',
 'Toca el siguiente punto':'Toca el punt següent','Toca la hoja para colocar':'Toca el full per col·locar','Toca el punto de inicio':"Toca el punt d'inici",'No se pudo leer la imagen. Prueba con PNG o JPG.':"No s'ha pogut llegir la imatge. Prova-ho amb PNG o JPG.",'Debe quedar al menos una hoja.':'Hi ha d’haver com a mínim un full.','El archivo no es un proyecto válido.':'El fitxer no és un projecte vàlid.','La descarga no está disponible en esta vista. Abre la página completa en Claude.':'La baixada no està disponible en aquesta vista. Obre la pàgina completa a Claude.','Archivo listo':'Fitxer a punt','Esta app no puede guardar archivos. Abre la página en Chrome.':'Aquesta app no pot desar fitxers. Obre la pàgina a Chrome.','No se guardó el archivo. Puedes volver a intentarlo.':"No s'ha desat el fitxer. Pots tornar-ho a provar.",'Generando PDF…':"S'està generant el PDF…",'Falta cargar el generador de PDF. Revisa la conexión y recarga.':'No s’ha carregat el generador de PDF. Revisa la connexió i torna a carregar la pàgina.','No se pudo generar el PDF.':"No s'ha pogut generar el PDF.",
 'Potencia':'Potència','Mando':'Comandament','Guardamotor':'Guardamotor','Bomba':'Bomba','Fuente':'Font','Nivel':'Nivell','Relé nivel':'Relé nivell','Emergencia':'Emergència','Paro':'Atur','Marcha':'Marxa','Térmico':'Tèrmic','Arranque directo de motor con enclavamiento':'Arrencada directa de motor amb enclavament','Bomba de ejemplo':"Bomba d'exemple",'230 V CA / 24 V CC':'230 V CA / 24 V CC'};
-const tr=s=>LG=='ca'?CA[s]??s:s,AV={es:'SOLO PARA USO INTERNO',ca:'NOMÉS PER A ÚS INTERN'};
+const tr=s=>(LG=='ca'?CA:LG=='en'?EN:{})[s]??s,AV={en:'FOR INTERNAL USE ONLY',es:'SOLO PARA USO INTERNO',ca:'NOMÉS PER A ÚS INTERN'};
 const fixed=[];{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(n.data.trim()&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#lang'))fixed.push([n,n.data.trim()])}
-const aria=[...document.querySelectorAll('[aria-label]')].filter(e=>!e.closest('#lang')).map(e=>[e,e.getAttribute('aria-label')]);
+const aria=[...document.querySelectorAll('[aria-label]')].map(e=>[e,e.getAttribute('aria-label')]);
 /* --- símbolos: coordenadas en mm, origen en el primer borne --- */
 const l=(a,b,c,d,x='')=>`<path d="M${a} ${b}L${c} ${d}" ${x}/>`,D='stroke-dasharray="1 .7"';
 const no=(x=0,e=15)=>l(x,0,x,5)+l(x,10,x-2.8,4.8)+l(x,10,x,e);
@@ -204,11 +236,11 @@ function demo(){
  ...[140,170,205,240].flatMap(x=>[W(c,[x,75],[x,90]),W(c,[x,95],[x,110]),W('azulc',[x,125],[x,135])]),B([140,140],[170,140]),B([170,140],[205,140]),B([205,140],[240,140])];
  for(const p of[...a,...b])if(p.d)p.d=tr(p.d);
  const n=new Date(),d=[n.getFullYear(),String(n.getMonth()+1).padStart(2,0),String(n.getDate()).padStart(2,0)];
- return{meta:{empresa:'',lang:LG,aviso:'',bornas:'1',maniobra:tr('Arranque directo de motor con enclavamiento'),proyecto:tr('Bomba de ejemplo'),cliente:'',autor:'',revisado:'',fecha:d.join('-'),anio:String(d[0]),potencia:'3x400 V + N 50 Hz',mando:'230 V CA / 24 V CC',plano:'E-001',rev:'0',logo:''},sheets:[{n:tr('Potencia'),parts:a,wires:aw},{n:tr('Mando'),parts:b,wires:bw}]};
+ return{meta:{empresa:'',lang:LG,aviso:'',bornas:'1',maniobra:tr('Arranque directo de motor con enclavamiento'),proyecto:tr('Bomba de ejemplo'),cliente:'',autor:'',revisado:'',fecha:d.join('-'),anio:String(d[0]),potencia:'3x400 V + N 50 Hz',mando:tr('230 V CA / 24 V CC'),plano:'E-001',rev:'0',logo:''},sheets:[{n:tr('Potencia'),parts:a,wires:aw},{n:tr('Mando'),parts:b,wires:bw}]};
 }
 /* --- plantillas: mismas coordenadas y reglas que el ejemplo --- */
 const P=(t,x,y,g,o={})=>({id:id(),t,x,y,g,...o}),W=(c,...p)=>({id:id(),c,p}),FC=['marron','negro','gris'];
-const metaDe=(m,z,p,c)=>{const n=new Date(),d=[n.getFullYear(),String(n.getMonth()+1).padStart(2,0),String(n.getDate()).padStart(2,0)];return{lang:LG,aviso:'',bornas:'1',empresa:'',cliente:'',autor:'',revisado:'',logo:'',maniobra:tr(m),proyecto:tr(p),fecha:d.join('-'),anio:String(d[0]),potencia:'3x400 V + N 50 Hz',mando:'230 V CA',plano:z,rev:'0'}};
+const metaDe=(m,z,p,c)=>{const n=new Date(),d=[n.getFullYear(),String(n.getMonth()+1).padStart(2,0),String(n.getDate()).padStart(2,0)];return{lang:LG,aviso:'',bornas:'1',empresa:'',cliente:'',autor:'',revisado:'',logo:'',maniobra:tr(m),proyecto:tr(p),fecha:d.join('-'),anio:String(d[0]),potencia:'3x400 V + N 50 Hz',mando:tr('230 V CA'),plano:z,rev:'0'}};
 const X0=()=>['L1','L2','L3','N','PE'].map((n,i)=>P('x',40+i*10,20,'X0',{n:[n,'']}));
 const v3=(x,a,b)=>[0,1,2].map(i=>W(FC[i],[x+i*10,a],[x+i*10,b]));
 /* cadena de seguridad común: magnetotérmico, térmicos/emergencia/paro en serie; deja la línea en y=45 */
@@ -351,14 +383,14 @@ function frame(i,nm){
  o.push('</g><rect x="10" y="10" width="277" height="190" fill="none" stroke="#12151f" stroke-width=".35"/><rect x="10" y="171.6" width="277" height=".9" fill="#3155f5"/>');
  for(let c=0;c<8;c++)o.push(t(27.3+c*34.625,13.5,c+1,2.6,MID+' '+LAB));
  const cell=(x,y,w,lb,v,z=3.2,b='')=>{v=String(v||'');o.push(t(x+1.8,y+3.3,tr(lb),1.9,LAB),t(x+1.8,y+(z>3.5?8.9:7.4),v,Math.min(z,(w-4)/(v.length*.56||1)),b))};
- if(m.logo)o.push(`<image href="${esc(m.logo)}" x="12" y="174.5" width="56" height="17" preserveAspectRatio="xMidYMid meet"/>`);
+ if(m.logo)o.push(`<rect x="11" y="173.6" width="58" height="18.6" rx="1" fill="#fffffe"/><image href="${esc(m.logo)}" x="12" y="174.5" width="56" height="17" preserveAspectRatio="xMidYMid meet"/>`);
  else if(!m.empresa)o.push(t(40,187.5,tr('Logo de empresa'),2.8,MID+' fill-opacity=".45"'));
  const e=m.empresa||'';o.push(t(40,m.logo?196.7:188,e,Math.min(m.logo?3.6:6,56/(e.length*.58||1)),MID+' '+BO));
  cell(70,172,100,'Maniobra',m.maniobra,4.4,BO);cell(70,183,100,'Proyecto / máquina',m.proyecto);cell(70,191.5,100,'Cliente',m.cliente);
  cell(170,172,40,'Autor',m.autor);cell(210,172,40,'Revisado',m.revisado);cell(250,172,37,'Fecha',(m.fecha||'').split('-').reverse().join('/'));
  cell(170,181.3,40,'Tensión de potencia',m.potencia);cell(210,181.3,40,'Tensión de mando',m.mando);cell(250,181.3,37,'Año',m.anio);
- cell(170,190.6,40,'Nº de plano / revisión',[m.plano,m.rev&&'Rev. '+m.rev].filter(Boolean).join('  '));cell(210,190.6,40,'Contenido',nm||st.sheets[i].n);cell(250,190.6,37,'Hoja',`${i+1} de ${pages()}`,3.2,BO);
- const av=m.aviso=='both'?AV.es+'  ·  '+AV.ca:m.aviso=='es'||m.aviso=='ca'?AV[m.aviso]:'';
+ cell(170,190.6,40,'Nº de plano / revisión',[m.plano,m.rev&&'Rev. '+m.rev].filter(Boolean).join('  '));cell(210,190.6,40,'Contenido',nm||st.sheets[i].n);cell(250,190.6,37,'Hoja',`${i+1} ${tr('de')} ${pages()}`,3.2,BO);
+ const av=m.aviso=='both'?AV.es+'  ·  '+AV.ca:m.aviso&&Object.hasOwn(AV,m.aviso)?AV[m.aviso]:'';
  if(av){const w=av.length*2.25+10;o.push(`<rect x="${148.5-w/2}" y="201.4" width="${w}" height="5.4" rx="2.7" fill="#fdecec"/><text x="148.5" y="205.2" font-size="3" font-family="helvetica" font-weight="bold" text-anchor="middle" fill="#c4242f">${av}</text>`)}
  return o.join('');
 }
@@ -379,7 +411,7 @@ function wires(s,ed){
 }
 function refs(i,p){
  if(!p.g)return[];const all=st.sheets.flatMap((s,j)=>s.parts.filter(q=>q.g==p.g&&q!=p).map(q=>[j,q])),d=S[p.t];
- if(d.k)return all.filter(([,q])=>S[q.t].c).map(([j,q])=>`${S[q.t].c} ${q.t=='k3'?'1-6':pins(q).map(v=>v[2]).join('-')}  /${ref(j,q)}`);
+ if(d.k)return all.filter(([,q])=>S[q.t].c).map(([j,q])=>`${tr(S[q.t].c)} ${q.t=='k3'?'1-6':pins(q).map(v=>v[2]).join('-')}  /${ref(j,q)}`);
  if(d.c){const k=all.find(([,q])=>S[q.t].k);return k?['/'+ref(...k)]:[]}
  if(p.t=='sig')return all.filter(([j,q])=>q.t=='sig').map(([j,q])=>'/'+ref(j,q));return[];
 }
@@ -410,13 +442,21 @@ function keep(){try{localStorage.setItem('esquemas-v1',snap())}catch{}window.cla
 function edit(f){un.push(snap());if(un.length>80)un.shift();re=[];f();keep();ui()}
 function ui(){
  paint();$('undo').disabled=!un.length;$('redo').disabled=!re.length;
- $('tabs').innerHTML=st.sheets.map((s,i)=>`<button data-s="${i}" aria-pressed="${pv<0&&i==cur}">${i+1}. ${esc(s.n)}</button>`).join('')+[...Array(listN()).keys()].map(i=>`<button data-b="${i}" aria-pressed="${i==pv}">${st.sheets.length+i+1}. ${tr('Bornas')}</button>`).join('');
- $('multi').setAttribute('aria-pressed',multi);owners0();
- document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
+ $('shsel').innerHTML=st.sheets.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.n)}</option>`).join('')+[...Array(listN()).keys()].map(i=>`<option value="b${i}">${st.sheets.length+i+1}. ${tr('Bornas')}</option>`).join('')+`<option value="+">+ ${tr('Añadir hoja')}</option>`;$('shsel').value=pv>=0?'b'+pv:cur;
+ $('multi').setAttribute('aria-pressed',multi);quick();owners0();
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode&&(BC.contains('dock')||!BC.contains('min')||mode=='wire'||mode=='link')));
  for(const k of['sym','wire','prop','meta','file'])$('p-'+k).hidden=(mode=='link'?'wire':mode)!=k;
- document.querySelectorAll('#p-sym [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==LG));
+ document.querySelectorAll('#p-sym [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));
  if(document.activeElement!=$('shn'))$('shn').value=sh().n;hint();
 }
+const BC=document.body.classList,dockQ=matchMedia('(min-width:900px) and (min-height:521px)'),dock=()=>BC.toggle('dock',dockQ.matches);dock();dockQ.addEventListener('change',()=>{dock();ui()});
+function quick(){const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),B=(a,n)=>`<button data-a="${a}">${tr(n)}</button>`,e=$('quick');let h='';
+ if(tool||wire||pv>=0)h='';else if(grp.size)h=`<b>${grp.size}</b>`+B('gdup','Duplicar')+B('gcopy','Copiar')+B('del','Borrar')+B('more','Más');
+ else if(p)h=`<b>${esc(p.g||tr(S[p.t].n))}</b>`+B('rot','Girar')+B('dup','Duplicar')+B('del','Borrar')+B('more','Más');
+ else if(w)h=`<b>${tr(w.k?'Puente':'Cable')} ${esc(w.num||'')}</b>`+(w.p.length==3?B('flip','Invertir'):'')+B('del','Borrar')+B('more','Más');
+ else if(mode=='wire'||mode=='link')h=`<b></b><button data-a="more"><i style="background:${COL[$('wcol').value]?.[1]}"></i>${tr('Color y sección')}</button>`;
+ else if(clip&&multi)h='<b></b>'+B('paste','Pegar');
+ e.innerHTML=h;e.hidden=!h||(!BC.contains('min')&&!BC.contains('dock'))}
 function owners0(){const c=tool&&(isC({t:tool})||isF({t:tool})||tool=='x'||tool=='k3'),e=$('own');e.hidden=!c;if(!c)return;const o=owners(tool),pre=isF({t:tool})?'FR':S[tool].p,nw=nextTag(pre);
  e.innerHTML=`<span>${tr(tool=='x'?'Regletero':'Relé')}</span>`+[...o,nw].map((g,i)=>`<button data-o="${esc(g)}" aria-pressed="${g==own}">${esc(g)}${i==o.length?' ('+tr('nuevo')+')':''}</button>`).join('')}
 function props(){
@@ -427,10 +467,11 @@ function props(){
  :`${multi?`<div class="r" style="margin:0 0 12px"><button data-a="all">${tr('Seleccionar todo')}</button></div>`:''}<p>${tr('Toca un símbolo o un cable de la hoja para editarlo. Los círculos rosas marcan bornes sin conectar; no salen en el PDF.')}</p>`;
  if(!p&&!w&&clip)$('p-prop').insertAdjacentHTML('afterbegin',`<div class="r" style="margin:0 0 12px"><button data-a="paste">${tr('Pegar')} (${clip.c.parts.length+clip.c.wires.length})</button></div>`);
 }
-function go(m){if(m==mode&&!tool&&!wire&&pv<0&&!multi){document.body.classList.toggle('min');return}document.body.classList.remove('min');mode=m;tool=null;wire=null;pv=-1;own=null;if(m!='prop')sel=null;grp=new Set();multi=false;props();ui()}
-function select(i){document.body.classList.remove('min');sel=i;mode='prop';props();ui()}
+function go(m){if(m==mode&&!tool&&!wire&&pv<0&&!multi&&!(m=='prop'&&(sel||grp.size)&&0)){BC.toggle('min');return ui()}BC.toggle('min',m=='wire'||m=='link');mode=m;tool=null;wire=null;pv=-1;own=null;if(m!='prop')sel=null;grp=new Set();multi=false;props();ui()}
+function select(i){BC.add('min');sel=i;mode='prop';props();ui()}
 $('p-prop').addEventListener('change',e=>{const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),v=e.target.value,k=e.target.id.slice(2);if(e.target.id=='ren')return;edit(()=>{if(k=='own'){const me=new Set([p]);p.g=v;const n=p.t=='x'?[freeX(v,me),'']:freePins(p.t,v,me);if(n)p.n=n;return}if(p)p[k]=k=='n'?v.split(',').map(x=>x.trim()):v;if(w)w[k]=v});if(k=='own'||k=='g')props()});
 function act2(a){
+ if(a=='more'){BC.remove('min');return ui()}
  if(a=='all'){multi=true;grp=new Set([...sh().parts,...sh().wires].map(x=>x.id));sel=null;props();return ui()}
  if(a=='gcopy'){clip={c:structuredClone(picked()),i:cur};hint('Copiado. Cambia de hoja y pulsa Pegar en Editar.');return}
  if(a=='paste'){multi=true;const o=clip.i==cur?10:0;edit(()=>paste(clip.c,o,o));props();return ui()}
@@ -442,10 +483,12 @@ function act2(a){
  if(a=='dup'){const q={...structuredClone(p),id:id(),x:p.x+15,y:p.y};s.parts.push(q);sel=q.id}
  if(a=='flip'){const[A,m,B]=w.p;w.p[1]=m[0]==A[0]?[B[0],A[1]]:[A[0],B[1]]}});props()}
 $('p-prop').addEventListener('click',e=>e.target.dataset.a&&act2(e.target.dataset.a));
+$('quick').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a)act2(a)});
+$('wcol').addEventListener('change',()=>ui());
 /* --- colocar y cablear --- */
 function place(t,x,y){
  const d=S[t],p={id:id(),t,x,y,g:''},follows=isC({t})||isF({t})||t=='x'||t=='k3';
- p.g=t=='txt'||t=='pe'?d.p:follows?own||d.p+'1':nextTag(d.p);
+ p.g=t=='txt'||t=='pe'?tr(d.p):follows?own||d.p+'1':nextTag(tr(d.p));
  const n=t=='x'?[freeX(p.g),'']:freePins(t,p.g);if(n)p.n=n;
  edit(()=>sh().parts.push(p));tool=null;own=null;select(p.id)}
 const near=(q)=>{let b=null,m=4;for(const p of sh().parts)for(const v of pins(p)){const d=Math.hypot(v[0]-q[0],v[1]-q[1]);if(d<m){m=d;b=[v[0],v[1]]}}return b||q.map(v=>Math.round(v/5)*5)};
@@ -457,8 +500,8 @@ function wtap(q){q=near(q);if(!wire){wire=[q];ui();return}
  wire.push(q);wire=clean(wire);if(sh().parts.some(p=>pins(p).some(v=>same(v,q)))||sh().wires.some(w=>onWire(q,w)))finish();else ui()}
 const pt=new Map(),cv=$('cv');let g0=null;
 const mm=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(cv.getScreenCTM().inverse());return[p.x,p.y]};
-const zoomAt=(q,f)=>{const w=Math.min(420,Math.max(45,view.w*f));f=w/view.w;view={x:q[0]-(q[0]-view.x)*f,y:q[1]-(q[1]-view.y)*f,w,h:view.h*f};setView()};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);
+const zoomAt=(q,f)=>{auto=false;const w=Math.min(420,Math.max(45,view.w*f));f=w/view.w;view={x:q[0]-(q[0]-view.x)*f,y:q[1]-(q[1]-view.y)*f,w,h:view.h*f};setView()};
+cv.addEventListener('pointerdown',e=>{if(!BC.contains('min')&&!BC.contains('dock')){document.activeElement?.blur?.();BC.add('min');ui()}cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);
  if(pt.size==1){const hit=pv<0?e.target.dataset?.id:null,at=mm(e.clientX,e.clientY),sw=pv<0&&!multi&&!tool&&mode=='prop'&&sh().wires.find(w=>w.id==sel);let drag='';
   if(pv>=0||tool||wire)drag='';else if(multi)drag=hit&&grp.has(hit)?'grp':'box';else if(sw&&(hit==sel||ends(sw).some(p=>Math.hypot(p[0]-at[0],p[1]-at[1])<3)))drag='wire';else if(hit&&hit==sel)drag='part';
   g0={x:e.clientX,y:e.clientY,at,hit,mv:0,drag,base:structuredClone(sh()),snap:snap()}}
@@ -469,7 +512,7 @@ cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId)||!g0)return;const 
  if(g0.mv!=2)g0.mv=1;const a=mm(...o),b=mm(...n);pt.set(e.pointerId,n);
  if(g0.drag&&g0.mv==1){const q=v=>Math.round(v/5)*5,dx=q(b[0]-g0.at[0]),dy=q(b[1]-g0.at[1]);
   if(g0.drag=='box')mq=[...g0.at,...b];else if(g0.drag=='wire')dragWire(sel,g0.at,dx,dy,g0.base);else move(g0.drag=='grp'?grp:new Set([sel]),dx,dy,g0.base);paint()}
- else{view.x+=a[0]-b[0];view.y+=a[1]-b[1];setView()}});
+ else{auto=false;view.x+=a[0]-b[0];view.y+=a[1]-b[1];setView()}});
 const up=e=>{pt.delete(e.pointerId);if(pt.size||!g0)return;const g=g0;g0=null;
  if(g.mv){if(mq){const[x0,x1]=[mq[0],mq[2]].sort((a,b)=>a-b),[y0,y1]=[mq[1],mq[3]].sort((a,b)=>a-b),inn=p=>p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1;mq=null;
    sh().parts.forEach(p=>{const b=box(p);if(inn([(b[0]+b[2])/2,(b[1]+b[3])/2]))grp.add(p.id)});sh().wires.forEach(w=>{if(w.p.every(inn))grp.add(w.id)});props();ui()}
@@ -478,24 +521,32 @@ const up=e=>{pt.delete(e.pointerId);if(pt.size||!g0)return;const g=g0;g0=null;
  else if(multi){if(g.hit){grp.has(g.hit)?grp.delete(g.hit):grp.add(g.hit);props();ui()}}
  else if(g.hit)select(g.hit);else if(sel){sel=null;props();ui()}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-$('multi').onclick=()=>{const m=!multi;go(m?'prop':mode=='prop'?'sym':mode);if(m){sel=null;multi=true;document.body.classList.remove('min')}else mode='prop';props();ui()};
+$('multi').onclick=()=>{const m=!multi;go(m?'prop':mode=='prop'?'sym':mode);BC.add('min');if(m){sel=null;multi=true}else mode='prop';props();ui()};
 $('own').onclick=e=>{const o=e.target.dataset.o;if(o){own=o;owners0()}};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(mm(e.clientX,e.clientY),e.deltaY>0?1.12:.89)},{passive:false});
-const mid=()=>[view.x+view.w/2,view.y+view.h/2];$('zi').onclick=()=>zoomAt(mid(),.7);$('zo').onclick=()=>zoomAt(mid(),1.4);$('fit').onclick=()=>{view={x:0,y:0,w:297,h:210};setView()};
+const mid=()=>[view.x+view.w/2,view.y+view.h/2];$('zi').onclick=()=>zoomAt(mid(),.7);$('zo').onclick=()=>zoomAt(mid(),1.4);let auto=true,whole=false;
+/* ampliada: el dibujo ocupa todo el alto y se recorre con el dedo; entera: cabe la hoja completa */
+function reset(){const b=$('stage').getBoundingClientRect(),k=b.width/(b.height||1);auto=true;if(whole||(k>1.3&&b.height>520)||!b.height)view={x:0,y:0,w:297,h:210};else{const w=Math.max(105,166*k);view={x:w>281?(297-w)/2:8,y:Math.min(8,8+(166-w/k)/2),w,h:w/k}}setView()}
+$('fit').onclick=()=>{whole=auto?!whole:whole;reset()};
+const stageRo=new ResizeObserver(()=>{if(auto)reset()});stageRo.observe($('stage'));
 /* --- controles --- */
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');b&&go(b.dataset.m)};
-$('lang').onclick=e=>{const v=e.target.dataset.l;if(v&&v!=LG){edit(()=>st.meta.lang=v);fillMeta();props();ui()}};
-$('tabs').onclick=e=>{const i=e.target.dataset.s,b=e.target.dataset.b;if(b!=null){pv=+b;tool=null;wire=null;ui()}if(i!=null){pv=-1;cur=+i;grp=new Set();sel=null;wire=null;props();ui()}};
+$('lang').onchange=e=>{const v=e.target.value;edit(()=>st.meta.lang=v);fillMeta();props();ui()};
+const dark=()=>document.documentElement.classList.toggle('dk',getComputedStyle(document.documentElement).colorScheme=='dark'||(getComputedStyle(document.documentElement).colorScheme!='light'&&matchMedia('(prefers-color-scheme:dark)').matches));
+try{const h=localStorage.getItem('esquemas-tema');if(h)document.documentElement.dataset.th=h}catch{}
+dark();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',dark);const themeMo=new MutationObserver(dark);themeMo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+$('theme').onclick=()=>{const h=document.documentElement.classList.contains('dk')?'light':'dark';document.documentElement.dataset.th=h;dark();try{localStorage.setItem('esquemas-tema',h)}catch{}};
+$('shsel').onchange=e=>{const v=e.target.value;tool=null;wire=null;sel=null;grp=new Set();if(v=='+')return $('addsh').click();if(v[0]=='b')pv=+v.slice(1);else{pv=-1;cur=+v}BC.add('min');reset();props();ui()};
 $('done').onclick=()=>{if(wire)finish();else{tool=null;ui()}};
 const GR=[...new Set(Object.values(S).map(s=>s.g))];let cat=GR[0];
 const palette=()=>{$('cats').innerHTML=GR.map((g,i)=>`<button data-c="${i}" aria-pressed="${g==cat}">${tr(g)}</button>`).join('');
  $('pal').innerHTML=Object.entries(S).filter(s=>s[1].g==cat).map(([k,s])=>{const b=s.b,w=Math.max(b[2]-b[0],14)+4,h=Math.max(b[3]-b[1],14)+2;return`<button data-t="${k}" aria-pressed="${k==tool}"><svg viewBox="${(b[0]+b[2]-w)/2} ${(b[1]+b[3]-h)/2} ${w} ${h}" fill="none" stroke="currentColor" stroke-width=".6">${k=='txt'?T(7,1,'Abc',7):s.h.replace('LENS','none')}</svg>${tr(s.n)}</button>`}).join('')};
-$('p-sym').onclick=e=>{const c=e.target.closest('[data-c]');if(c){cat=GR[c.dataset.c];const x=$('cats').scrollLeft;palette();$('cats').scrollLeft=x;$('p-sym').scrollTop=0;return}const b=e.target.closest('[data-t]');if(b){tool=tool==b.dataset.t?null:b.dataset.t;pv=-1;grp=new Set();multi=false;own=tool?owners(tool)[0]||null:null;ui()}};
+$('p-sym').onclick=e=>{const c=e.target.closest('[data-c]');if(c){cat=GR[c.dataset.c];const x=$('cats').scrollLeft;palette();$('cats').scrollLeft=x;$('p-sym').scrollTop=0;return}const b=e.target.closest('[data-t]');if(b){tool=tool==b.dataset.t?null:b.dataset.t;pv=-1;grp=new Set();multi=false;own=tool?owners(tool)[0]||null:null;if(tool)BC.add('min');ui()}};
 $('mf').innerHTML=`<label><span data-k="Aviso de uso interno"></span><select id="m-aviso"></select></label>`+MF.map(([k,n,y])=>`<label><span data-k="${n}"></span><input id="m-${k}" type="${y||'text'}"></label>`).join('')+'<label><span data-k="Logo o sello (imagen)"></span><input type="file" id="logo" accept="image/*"></label>';
 const opts=(e,o,v)=>{e.innerHTML=o.map(([k,n])=>`<option value="${k}">${esc(tr(n))}</option>`).join('');e.value=v};
-const fillMeta=()=>{LG=st.meta.lang=='ca'?'ca':'es';document.documentElement.lang=LG;fixed.forEach(([n,s])=>n.data=tr(s));aria.forEach(([e,s])=>e.setAttribute('aria-label',tr(s)));
+const fillMeta=()=>{LG=['ca','en'].includes(st.meta.lang)?st.meta.lang:'es';$('lang').value=LG;document.documentElement.lang=LG;fixed.forEach(([n,s])=>n.data=tr(s));aria.forEach(([e,s])=>e.setAttribute('aria-label',tr(s)));
  document.querySelectorAll('#mf [data-k]').forEach(e=>e.textContent=tr(e.dataset.k));
- opts($('m-aviso'),[['','Sin aviso'],['es','En castellano'],['ca','En catalán'],['both','En los dos idiomas']],st.meta.aviso||'');
+ opts($('m-aviso'),[['','Sin aviso'],['es','En castellano'],['ca','En catalán'],['en','En inglés'],['both','Castellano y catalán']],st.meta.aviso||'');
  opts($('wcol'),Object.entries(COL).map(([k,v])=>[k,v[0]]),$('wcol').value||'rojo');palette();$('chk').innerHTML='';
  $('tpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button data-k="${k}">${tr(v[0])}</button>`).join('');opts($('bor'),[['1','Incluir'],['0','No incluir']],st.meta.bornas=='0'?'0':'1');
  MF.forEach(([k])=>$('m-'+k).value=st.meta[k]||'')};
@@ -504,18 +555,18 @@ MF.forEach(([k])=>$('m-'+k).addEventListener('change',e=>edit(()=>st.meta[k]=e.t
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k||300;c.height=im.height*k||150;c.getContext('2d').drawImage(im,0,0,c.width,c.height);edit(()=>st.meta.logo=c.toDataURL('image/png'));URL.revokeObjectURL(u)};im.onerror=()=>hint('No se pudo leer la imagen. Prueba con PNG o JPG.');im.src=u;e.target.value=''};
 $('nologo').onclick=()=>edit(()=>st.meta.logo='');
 $('num').onclick=()=>edit(number);
-$('addsh').onclick=()=>edit(()=>{st.sheets.push({n:tr('Hoja')+' '+(st.sheets.length+1),parts:[],wires:[]});cur=st.sheets.length-1;sel=null});
+$('addsh').onclick=()=>{edit(()=>{st.sheets.push({n:tr('Hoja')+' '+(st.sheets.length+1),parts:[],wires:[]});cur=st.sheets.length-1;sel=null;grp=new Set();pv=-1});BC.add('min');reset();ui()};
 $('delsh').onclick=()=>{if(st.sheets.length<2)return hint('Debe quedar al menos una hoja.');edit(()=>{st.sheets.splice(cur,1);cur=Math.max(0,cur-1);sel=null})};
 $('shn').onchange=e=>edit(()=>sh().n=e.target.value);
-const load=o=>{edit(()=>{st=o;cur=0;sel=null;grp=new Set();pv=-1});fix();fillMeta();props();ui()};
+const load=o=>{edit(()=>{st=o;cur=0;sel=null;grp=new Set();pv=-1});fix();fillMeta();props();BC.add('min');reset();ui()};
 const fix=()=>{st.sheets.forEach(s=>s.parts.forEach(p=>{if(p.t=="x"&&!p.g)p.g=strip(s,p)}));uid=1+Math.max(0,...st.sheets.flatMap(s=>[...s.parts,...s.wires]).map(p=>+p.id.slice(1)||0));cur=Math.min(cur,st.sheets.length-1)};
 const ok=o=>o?.meta&&Array.isArray(o.sheets)&&o.sheets.length&&o.sheets.every(s=>Array.isArray(s.parts)&&Array.isArray(s.wires)&&s.parts.every(p=>Object.hasOwn(S,p.t)&&/^e\d+$/.test(p.id)&&isFinite(p.x)&&isFinite(p.y)&&[0,90,180,270].includes(p.r||0)&&(!p.l||Object.hasOwn(LENS,p.l)))&&s.wires.every(w=>/^e\d+$/.test(w.id)&&Object.hasOwn(COL,w.c)&&Array.isArray(w.p)&&w.p.length>1&&w.p.every(q=>q.length==2&&q.every(Number.isFinite))));
 const hist=(a,b)=>{if(!a.length)return;b.push(snap());st=JSON.parse(a.pop());fix();sel=null;grp=new Set();wire=null;keep();fillMeta();props();ui()};
 $('undo').onclick=()=>hist(un,re);$('redo').onclick=()=>hist(re,un);
 $('blank').onclick=()=>load({meta:{...st.meta,maniobra:'',proyecto:'',cliente:'',plano:''},sheets:[{n:tr('Mando'),parts:[],wires:[]}]});
-$('tpl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const m=st.meta,o=st,d=TPL[k][1]();for(const f of['empresa','logo','autor','cliente','revisado','aviso','bornas'])if(m[f]!=null)d.meta[f]=m[f];st=d;number();st=o;load(d);hint('Plantilla cargada. Puedes volver atrás con Deshacer.')};
+$('tpl').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const m=st.meta,o=st,d=TPL[k][1]();for(const f of['empresa','logo','autor','cliente','revisado','aviso','bornas'])if(m[f]!=null)d.meta[f]=m[f];st=d;number();st=o;load(d);BC.add('min');reset();ui();hint('Plantilla cargada. Puedes volver atrás con Deshacer.')};
 $('bor').onchange=e=>edit(()=>st.meta.bornas=e.target.value);
-$('rev').onclick=report;$('chk').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const x=rep[b.dataset.r],s=st.sheets[x.i];if(!s)return;pv=-1;cur=x.i;const p=s.parts.find(q=>q.id==x.p),w=s.wires.find(q=>q.id==x.p),c=p?[p.x,p.y+7]:w?w.p[0]:null;if(!c)return;view={x:c[0]-60,y:c[1]-42,w:120,h:85};setView();select(x.p)};
+$('rev').onclick=report;$('chk').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const x=rep[b.dataset.r],s=st.sheets[x.i];if(!s)return;pv=-1;cur=x.i;const p=s.parts.find(q=>q.id==x.p),w=s.wires.find(q=>q.id==x.p),c=p?[p.x,p.y+7]:w?w.p[0]:null;if(!c)return;auto=false;view={x:c[0]-60,y:c[1]-42,w:120,h:85};setView();select(x.p)};
 $('open').onclick=()=>$('fopen').click();
 $('fopen').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!ok(o))throw 0;load(o)}catch{hint('El archivo no es un proyecto válido.')}e.target.value=''};
 let dl=null;const dlp=window.claude?.use?window.claude.use('downloads').then(d=>dl=d).catch(()=>null):null;
@@ -534,7 +585,7 @@ $('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;hint('Generando PDF�
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key=='Escape'){tool=null;wire=null;ui()}if((e.key=='Delete'||e.key=='Backspace')&&(sel||grp.size))act2('del');if((e.ctrlKey||e.metaKey)&&grp.size&&e.key=='c')act2('gcopy');if((e.ctrlKey||e.metaKey)&&clip&&e.key=='v')act2('paste');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();hist(...(e.shiftKey?[re,un]:[un,re]))}if(e.key=='r'&&!e.ctrlKey&&!e.metaKey&&sh().parts.some(p=>p.id==sel))act2('rot')});
 function start(d){let o=ok(d?.st)?d.st:null;if(!o)try{o=JSON.parse(localStorage.getItem('esquemas-v1'))}catch{}
  if(ok(o)){st=o;cur=d?.cur||0}else{st=demo();number();cur=1}
- fix();setView();fillMeta();props();ui()}
+ fix();reset();fillMeta();props();ui()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
