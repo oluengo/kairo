@@ -25,6 +25,8 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 - Plantillas: arranque directo, inversor de giro, estrella-triángulo y dos bombas alternadas.
 - Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o inglés.
 - Exportación a PDF en A4 o A3, siempre con fondo claro.
+- Exportación a DXF (R12, por capas), SVG y PNG.
+- Importación de DXF de texto como fondo para calcar.
 
 ## Datos
 
