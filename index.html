@@ -166,6 +166,8 @@ const CA={"Abrir en pestaña nueva": "Obre en una pestanya nova", "Añadir a est
 'Toca el siguiente punto':'Toca el punt següent','Toca la hoja para colocar':'Toca el full per col·locar','Toca el punto de inicio':"Toca el punt d'inici",'No se pudo leer la imagen. Prueba con PNG o JPG.':"No s'ha pogut llegir la imatge. Prova-ho amb PNG o JPG.",'Debe quedar al menos una hoja.':'Hi ha d’haver com a mínim un full.','El archivo no es un proyecto válido.':'El fitxer no és un projecte vàlid.','La descarga no está disponible en esta vista. Abre la página completa en Claude.':'La baixada no està disponible en aquesta vista. Obre la pàgina completa a Claude.','Archivo listo':'Fitxer a punt','Esta app no puede guardar archivos. Abre la página en Chrome.':'Aquesta app no pot desar fitxers. Obre la pàgina a Chrome.','No se guardó el archivo. Puedes volver a intentarlo.':"No s'ha desat el fitxer. Pots tornar-ho a provar.",'Generando PDF…':"S'està generant el PDF…",'Falta cargar el generador de PDF. Revisa la conexión y recarga.':'No s’ha carregat el generador de PDF. Revisa la connexió i torna a carregar la pàgina.','No se pudo generar el PDF.':"No s'ha pogut generar el PDF.",
 'Potencia':'Potència','Mando':'Comandament','Guardamotor':'Guardamotor','Bomba':'Bomba','Fuente':'Font','Nivel':'Nivell','Relé nivel':'Relé nivell','Emergencia':'Emergència','Paro':'Atur','Marcha':'Marxa','Térmico':'Tèrmic','Arranque directo de motor con enclavamiento':'Arrencada directa de motor amb enclavament','Bomba de ejemplo':"Bomba d'exemple",'230 V AC / 24 V DC':'230 V AC / 24 V DC'};
 const tr=s=>(LG=='ca'?CA:LG=='en'?EN:{})[s]??s,AV={en:'FOR INTERNAL USE ONLY',es:'SOLO PARA USO INTERNO',ca:'NOMÉS PER A ÚS INTERN'};
+Object.assign(CA,{'NA temp. conexión':'NA temp. connexió','NC temp. conexión':'NC temp. connexió','NA temp. desconexión':'NA temp. desconnexió','NC temp. desconexión':'NC temp. desconnexió','Timbre':'Timbre','Tierra general':'Terra general','contacto temporizado de otro tipo que su relé':'contacte temporitzat d’un altre tipus que el seu relé'});
+Object.assign(EN,{'NA temp. conexión':'NO on-delay','NC temp. conexión':'NC on-delay','NA temp. desconexión':'NO off-delay','NC temp. desconexión':'NC off-delay','Timbre':'Bell','Tierra general':'General earth','contacto temporizado de otro tipo que su relé':'timed contact type does not match its relay'});
 const fixed=[];{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(n.data.trim()&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#lang'))fixed.push([n,n.data.trim()])}
 const aria=[...document.querySelectorAll('[aria-label]')].map(e=>[e,e.getAttribute('aria-label')]);
 /* --- símbolos: coordenadas en mm, origen en el primer borne --- */
@@ -173,7 +175,7 @@ const l=(a,b,c,d,x='')=>`<path d="M${a} ${b}L${c} ${d}" ${x}/>`,D='stroke-dashar
 const no=(x=0,e=15)=>l(x,0,x,5)+l(x,10,x-2.8,4.8)+l(x,10,x,e);
 const nc=(x=0,e=15)=>`<path d="M${x} 0V5H${x+2.6}"/>`+l(x,10,x+2.2,4.2)+l(x,10,x,e);
 const T=(x,y,s,z=3)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-family="helvetica" fill="currentColor" stroke="none">${s}</text>`;
-const act={push:'<path d="M-5 5.9H-6V8.9H-5"/>',sel:'<path d="M-5 5.9H-6V8.9H-7"/>',emg:'<path d="M-6 5.2A2.4 2.4 0 0 0 -6 9.6Z" fill="currentColor"/>',th:'<path d="M-6 5.4V6.6H-7.6V8.2H-6V9.4"/>',prox:'<path d="M-7.6 7.4L-6 5.8L-4.4 7.4L-6 9Z"/>'};
+const act={push:'<path d="M-5 5.9H-6V8.9H-5"/>',sel:'<path d="M-5 5.9H-6V8.9H-7"/>',emg:'<path d="M-6 5.2A2.4 2.4 0 0 0 -6 9.6ZM-3.9 7.4L-3.2 8.7L-2.5 7.4"/>',th:'<path d="M-6 5.4V6.6H-7.6V8.2H-6V9.4"/>',prox:'<path d="M-7.6 7.4L-6 5.8L-4.4 7.4L-6 9ZM-6.6 6.4V8.4M-5.4 6.4V8.4"/>'};
 const bar=(n,k)=>l(n?-1.4:1.1,7.4,k=='prox'?-4.4:-6,7.4,D)+act[k];
 const mcb=x=>l(x,0,x,5)+l(x-1,4,x+1,6)+l(x+1,4,x-1,6)+l(x,10,x-2.8,4.8)+`<path d="M${x} 10V11.5H${x+1.8}V14H${x}V15A1.2 1.2 0 0 1 ${x} 17.4V20"/>`;
 const V=(a='',b='',h=15)=>[[0,0,a],[0,h,b]],N=(n,h,f=i=>[2*i+1,2*i+2])=>[...Array(n).keys()].flatMap(i=>[[i*10,0,f(i)[0]],[i*10,h,f(i)[1]]]);
@@ -189,24 +191,27 @@ kco:{n:'Conmutado',g:'Relés y contactos',p:'KA',h:'<path d="M-5 0V5H-1.5M5 0V5H
 coil:{n:'Bobina',g:'Relés y contactos',p:'KM',h:coil(''),pins:V('A1','A2'),b:CB,k:1},
 ton:{n:'Relé temp. conexión',g:'Relés y contactos',p:'KT',h:coil('<path d="M-5 5L-8 5V10H-5M-8 5L-5 10M-5 5L-8 10"/>'),pins:V('A1','A2'),b:[-8,0,5,15],k:1},
 tof:{n:'Relé temp. desconexión',g:'Relés y contactos',p:'KT',h:coil('<rect x="-8" y="5" width="3" height="5" fill="currentColor"/>'),pins:V('A1','A2'),b:[-8,0,5,15],k:1},
-tno:{n:'NA temporizado',g:'Relés y contactos',p:'KT',h:no()+'<path d="M-1.6 7H-5M-1.2 7.8H-5M-4.2 5.4A2.4 2.4 0 0 0 -4.2 9.4"/>',pins:V('17','18'),b:[-6,0,1,15],c:'NA',t:1},
-tnc:{n:'NC temporizado',g:'Relés y contactos',p:'KT',h:nc()+'<path d="M1.2 7H-5M.9 7.8H-5M-4.2 5.4A2.4 2.4 0 0 0 -4.2 9.4"/>',pins:V('15','16'),b:[-6,0,3,15],c:'NC',t:1},
+tno:{n:'NA temp. conexión',g:'Relés y contactos',p:'KT',h:no()+'<path d="M-1.6 7H-5M-1.2 7.8H-5M-4.2 5.4A2.4 2.4 0 0 0 -4.2 9.4"/>',pins:V('17','18'),b:[-6,0,1,15],c:'NA',t:1},
+tnc:{n:'NC temp. conexión',g:'Relés y contactos',p:'KT',h:nc()+'<path d="M1.2 7H-5M.9 7.8H-5M-4.2 5.4A2.4 2.4 0 0 0 -4.2 9.4"/>',pins:V('15','16'),b:[-6,0,3,15],c:'NC',t:1},
+tfo:{n:'NA temp. desconexión',g:'Relés y contactos',p:'KT',h:no()+'<path d="M-1.6 7H3M-1.2 7.8H3M2.2 5.4A2.4 2.4 0 0 1 2.2 9.4"/>',pins:V('17','18'),b:[-3,0,4,15],c:'NA',t:1},
+tfc:{n:'NC temp. desconexión',g:'Relés y contactos',p:'KT',h:nc()+'<path d="M1.2 7H5M.9 7.8H5M4.2 5.4A2.4 2.4 0 0 1 4.2 9.4"/>',pins:V('15','16'),b:[-1,0,6,15],c:'NC',t:1},
 r1:rel(1),r2:rel(2),r4:rel(4),
 dnn:{n:'Doble NA+NA',g:'Relés completos y dobles',p:'KA',h:no()+no(10)+l(-1.4,7.4,8.6,7.4,D),pins:[[0,0,'13'],[0,15,'14'],[10,0,'23'],[10,15,'24']],b:[-3,0,11,15],c:'NA+NA',m:2},
 dnc:{n:'Doble NA+NC',g:'Relés completos y dobles',p:'KA',h:no()+nc(10)+l(-1.4,7.4,11.1,7.4,D),pins:[[0,0,'13'],[0,15,'14'],[10,0,'21'],[10,15,'22']],b:[-3,0,13,15],c:'NA+NC',m:2},
 bi:{n:'Biestable (2 bobinas)',g:'Relés completos y dobles',p:'KA',h:coil(T(0,8.6,'S'))+l(15,0,15,5)+'<rect x="10" y="5" width="10" height="5"/>'+l(15,10,15,15)+T(15,8.6,'R')+l(5,7.5,10,7.5,D),pins:[[0,0,'A1'],[0,15,'A2'],[15,0,'B1'],[15,15,'B2']],b:[-5,0,20,15],k:1},
-tele:{n:'Telerruptor',g:'Relés completos y dobles',p:'K',h:coil('<path d="M-3 8.8H-1V6.2H1V8.8H3"/>')+no(15)+l(5,7.4,13.6,7.4,D),pins:[[0,0,'A1'],[0,15,'A2'],[15,0,'1'],[15,15,'2']],b:[-5,0,16,15],k:1,m:1},
+tele:{n:'Telerruptor',g:'Relés completos y dobles',p:'K',h:coil('<path d="M-5 5H-8V10H-5M-7.6 6.4H-7.2L-6.5 8.6L-5.8 6.4H-5.4"/>')+no(15)+l(5,7.4,13.6,7.4,D),pins:[[0,0,'A1'],[0,15,'A2'],[15,0,'1'],[15,15,'2']],b:[-8,0,16,15],k:1,m:1},
 k3:{n:'Contactor 3P',g:'Relés y contactos',p:'KM',h:xs(3).map(x=>no(x)+`<path d="M${x} 2.6A1.2 1.2 0 0 0 ${x} 5"/>`).join('')+tie(3),pins:N(3,15),b:[-3,0,21,15],c:'3P'},
 pno:{n:'Pulsador NA',g:'Mando y señales',p:'S',h:no()+bar(1,'push'),pins:V('3','4'),b:AB},
 pnc:{n:'Pulsador NC',g:'Mando y señales',p:'S',h:nc()+bar(0,'push'),pins:V('1','2'),b:AB},
 emg:{n:'Seta emergencia',g:'Mando y señales',p:'S',h:nc()+bar(0,'emg'),pins:V('1','2'),b:[-9,0,3,15]},
 sno:{n:'Selector',g:'Mando y señales',p:'S',h:no()+bar(1,'sel'),pins:V('3','4'),b:AB},
-fcno:{n:'Final carrera NA',g:'Mando y señales',p:'B',h:no()+'<path d="M-2.8 4.8L-4.2 7L-1.4 7.4"/>',pins:V('3','4'),b:[-5,0,1,15]},
-fcnc:{n:'Final carrera NC',g:'Mando y señales',p:'B',h:nc()+'<path d="M2.2 4.2L3.4 6.8L1.1 7.2"/>',pins:V('1','2'),b:[-1,0,4,15]},
+fcno:{n:'Final carrera NA',g:'Mando y señales',p:'B',h:no()+'<path d="M-2.2 5.9L-3.8 6.8L-.5 9.1"/>',pins:V('3','4'),b:[-5,0,1,15]},
+fcnc:{n:'Final carrera NC',g:'Mando y señales',p:'B',h:nc()+'<path d="M1.2 6.8L-.6 6.2L.25 9.3"/>',pins:V('1','2'),b:[-1,0,3,15]},
 prox:{n:'Detector NA',g:'Mando y señales',p:'B',h:no()+bar(1,'prox'),pins:V('3','4'),b:[-8,0,1,15]},
 lamp:{n:'Piloto',g:'Mando y señales',p:'H',h:l(0,0,0,4.5)+'<circle cx="0" cy="7.5" r="3" fill="LENS"/>'+l(-2.1,5.4,2.1,9.6)+l(2.1,5.4,-2.1,9.6)+l(0,10.5,0,15),pins:V('X1','X2'),b:[-3,0,3,15]},
-buz:{n:'Zumbador',g:'Mando y señales',p:'P',h:l(0,0,0,5)+'<path d="M0 5V6H-1M0 15V9H-1M-1 4.5V10.5A3 3 0 0 1 -1 4.5Z"/>',pins:V('1','2'),b:[-5,0,1,15]},
-ev:{n:'Electroválvula',g:'Mando y señales',p:'Y',h:coil('<path d="M-5 7.5H-7M-7 5.5L-9 9.5H-5L-7 5.5"/>'),pins:V('A1','A2'),b:[-9,0,5,15]},
+buz:{n:'Zumbador',g:'Mando y señales',p:'P',h:'<path d="M0 0V6.3H-1.25M0 15V8.7H-1.25M-4 4.5V10.5A3 3 0 0 0 -4 4.5Z"/>',pins:V('1','2'),b:[-5,0,1,15]},
+bel:{n:'Timbre',g:'Mando y señales',p:'P',h:l(0,0,0,5)+'<path d="M0 5V6H-1M0 15V9H-1M-1 4.5V10.5A3 3 0 0 1 -1 4.5Z"/>',pins:V('1','2'),b:[-5,0,1,15]},
+ev:{n:'Electroválvula',g:'Mando y señales',p:'Y',h:coil('<path d="M5 7.1H8.3M5 7.9H8.3M6.9 4.7H10.1L6.9 10.3H10.1Z"/>'),pins:V('A1','A2'),b:[-5,0,10.5,15]},
 niv:{n:'Boya de nivel NA',g:'Mando y señales',p:'B',h:no()+l(-1.4,7.4,-5,7.4,D)+'<circle cx="-6.2" cy="7.4" r="1.3"/><path d="M-8.5 10Q-7.4 9-6.2 10T-4 10"/>',pins:V('3','4'),b:[-8.5,0,1,15]},
 nivc:{n:'Boya de nivel NC',g:'Mando y señales',p:'B',h:nc()+l(1.1,7.4,-5,7.4,D)+'<circle cx="-6.2" cy="7.4" r="1.3"/><path d="M-8.5 10Q-7.4 9-6.2 10T-4 10"/>',pins:V('1','2'),b:[-8.5,0,3,15]},
 son:{n:'Sonda de nivel',g:'Mando y señales',p:'B',h:l(0,0,0,12)+l(0,5,0,12,'stroke-width="1"')+'<path d="M-4 9Q-3 8-2 9T0 9T2 9T4 9"/>',pins:[[0,0,'']],b:[-4,0,4,12]},
@@ -215,11 +220,12 @@ ss:{n:'Arrancador suave',g:'Equipos',p:'U',h:xs(3).map(x=>l(x,0,x,5)+l(x,25,x,30
 sr:{n:'Relé de seguridad',g:'Equipos',p:'KS',h:'<rect x="-5" y="5" width="80" height="15"/>'+[0,10,20,30,40,50].map(x=>l(x,0,x,5)).join('')+l(0,20,0,25)+[60,70].map(x=>l(x,0,x,10)+l(x,15,x-2.8,9.8)+l(x,15,x,25)).join('')+l(58.6,12.4,68.6,12.4,D)+T(24,14.5,'SAFETY',4),pins:[[0,0,'A1'],[10,0,'S11'],[20,0,'S12'],[30,0,'S21'],[40,0,'S22'],[50,0,'S34'],[0,25,'A2'],[60,0,'13'],[70,0,'23'],[60,25,'14'],[70,25,'24']],b:[-5,0,75,25],q:1},
 rn:{n:'Relé de nivel',g:'Equipos',p:'KN',h:'<rect x="-5" y="5" width="60" height="15"/>'+[0,10,20,30].map(x=>l(x,0,x,5)).join('')+l(0,20,0,25)+'<path d="M40 0V9H43.5M50 0V9H47M45 14L42.4 8.2M45 14V25"/><path d="M12 13Q14 11 16 13T20 13T24 13T28 13"/>',pins:[[0,0,'A1'],[10,0,'MIN'],[20,0,'MAX'],[30,0,'C'],[40,0,'12'],[50,0,'14'],[0,25,'A2'],[45,25,'11']],b:[-5,0,55,25],q:1},
 plc:{n:'PLC 8E/6S',g:'Equipos',p:'A',h:'<rect x="-5" y="5" width="100" height="20"/>'+[...Array(10).keys()].map(i=>l(i*10,0,i*10,5)).join('')+[...Array(7).keys()].map(i=>l(i*10,25,i*10,30)).join('')+T(45,17,'PLC',6),pins:[[0,0,'L+'],[10,0,'M'],...[0,1,2,3,4,5,6,7].map(i=>[20+i*10,0,'I0.'+i]),[0,30,'1L'],...[0,1,2,3,4,5].map(i=>[10+i*10,30,'Q0.'+i])],b:[-5,0,95,30],q:1},
-toma:{n:'Toma de corriente',g:'Equipos',p:'XS',h:l(0,0,0,5)+l(10,0,10,5)+l(20,0,20,5)+'<rect x="-4" y="5" width="28" height="11" rx="2"/><circle cx="0" cy="9.5" r="1.4"/><circle cx="10" cy="9.5" r="1.4"/><path d="M17.5 9.5H22.5M20 5V9.5"/>',pins:[[0,0,'L'],[10,0,'N'],[20,0,'PE']],b:[-4,0,24,16]},
+toma:{n:'Toma de corriente',g:'Equipos',p:'XS',h:[0,10,20].map(x=>`<path d="M${x} 0V9M${x-1.6} 11.8L${x} 9L${x+1.6} 11.8"/>`).join('')+'<rect x="-4" y="5" width="28" height="11" rx="2"/>',pins:[[0,0,'L'],[10,0,'N'],[20,0,'PE']],b:[-4,0,24,16]},
 m6:{n:'Motor 6 bornes',g:'Protección y potencia',p:'M',h:'<circle cx="10" cy="15" r="9"/><path d="M0 0V6L3.6 8.6M10 0V6M20 0V6L16.4 8.6M0 30V24L3.6 21.4M10 30V24M20 30V24L16.4 21.4M19 15H25"/>'+T(10,15,'M',5)+T(10,20,'3~',4),pins:[[0,0,'U1'],[10,0,'V1'],[20,0,'W1'],[0,30,'W2'],[10,30,'U2'],[20,30,'V2'],[25,15,'PE']],b:[0,0,25,30]},
 sig:{n:'Señal a otra hoja',g:'Bornas y conexiones',p:'SEÑAL',h:'<path d="M0 -1.6L4 0L0 1.6Z" fill="currentColor"/>',pins:[[0,0,'']],b:[0,-2,4,2]},
 x:{n:'Borna',g:'Bornas y conexiones',p:'X',h:'<circle cx="0" cy="0" r="1.5" fill="LENS"/>',pins:[[0,0,'1']],b:[-1.5,-1.5,1.5,1.5]},
-pe:{n:'Tierra (PE)',g:'Bornas y conexiones',p:'PE',h:l(0,0,0,4)+l(-3,4,3,4)+l(-2,5.2,2,5.2)+l(-1,6.4,1,6.4),pins:[[0,0,'']],b:[-3,0,3,7]},
+pe:{n:'Tierra (PE)',g:'Bornas y conexiones',p:'PE',h:l(0,0,0,4)+l(-2.3,4,2.3,4)+l(-1.5,5.2,1.5,5.2)+l(-.7,6.4,.7,6.4)+'<circle cx="0" cy="4.7" r="3.3"/>',pins:[[0,0,'']],b:[-3.5,0,3.5,8]},
+tg:{n:'Tierra general',g:'Bornas y conexiones',p:'TT',h:l(0,0,0,4)+l(-3,4,3,4)+l(-2,5.2,2,5.2)+l(-1,6.4,1,6.4),pins:[[0,0,'']],b:[-3,0,3,7]},
 io:{n:'E/S de PLC',g:'Bornas y conexiones',p:'I0.',h:l(0,0,0,5)+'<rect x="-6" y="5" width="12" height="8"/>'+T(0,10,'PLC'),pins:[[0,0,'']],b:[-6,0,6,13]},
 fu:{n:'Fusible',g:'Protección y potencia',p:'F',h:l(0,0,0,15)+'<rect x="-1.5" y="4" width="3" height="7"/>',pins:V('1','2'),b:[-2,0,2,15]},
 q1:{n:'Magnetotérmico 1P',g:'Protección y potencia',p:'Q',h:mcb(0),pins:N(1,20),b:[-3,0,2,20]},
@@ -232,7 +238,7 @@ frnc:{n:'Térmico NC 95-96',g:'Protección y potencia',p:'FR',h:nc()+bar(0,'th')
 frno:{n:'Térmico NA 97-98',g:'Protección y potencia',p:'FR',h:no()+bar(1,'th'),pins:V('97','98'),b:[-8,0,1,15]},
 m3:{n:'Motor trifásico',g:'Protección y potencia',p:'M',h:'<circle cx="10" cy="15" r="9"/><path d="M0 0V6L3.6 8.6M10 0V6M20 0V6L16.4 8.6M19 15H25"/>'+T(10,15,'M',5)+T(10,20,'3~',4),pins:[[0,0,'U'],[10,0,'V'],[20,0,'W'],[25,15,'PE']],b:[0,0,25,24]},
 m1:{n:'Motor monofásico',g:'Protección y potencia',p:'M',h:'<circle cx="5" cy="13" r="7"/><path d="M0 0V8.1M10 0V8.1"/>'+T(5,13,'M',4.5)+T(5,17.5,'1~',3.5),pins:[[0,0,'L'],[10,0,'N']],b:[-2,0,12,20]},
-ps:{n:'Fuente AC/DC',g:'Protección y potencia',p:'G',h:l(0,0,0,5)+l(10,0,10,5)+'<rect x="-5" y="5" width="20" height="15"/>'+l(-5,20,15,5)+T(0,11,'~',6)+T(10,18,'=',6)+l(0,20,0,25)+l(10,20,10,25),pins:[[0,0,'L'],[10,0,'N'],[0,25,'+'],[10,25,'-']],b:[-5,0,15,25]},
+ps:{n:'Fuente AC/DC',g:'Protección y potencia',p:'G',h:l(0,0,0,5)+l(10,0,10,5)+'<rect x="-5" y="5" width="20" height="15"/>'+l(-5,20,15,5)+T(0,11,'~',6)+l(8,15.4,12,15.4)+l(8,16.8,12,16.8,'stroke-dasharray="1 .5"')+l(0,20,0,25)+l(10,20,10,25),pins:[[0,0,'L'],[10,0,'N'],[0,25,'+'],[10,25,'-']],b:[-5,0,15,25]},
 tr:{n:'Transformador',g:'Protección y potencia',p:'T',h:'<circle cx="5" cy="9.5" r="4.5"/><circle cx="5" cy="15.5" r="4.5"/><path d="M0 0V8L.7 8.2M10 0V8L9.3 8.2M0 25V17L.7 16.8M10 25V17L9.3 16.8"/>',pins:[[0,0,'1'],[10,0,'2'],[0,25,'3'],[10,25,'4']],b:[0,0,10,25]},
 lv:{n:'Línea vertical',g:'Textos y líneas',p:'',h:'<path d="M0 0V16" stroke-dasharray="2.5 1.5"/>',pins:[],b:[-1,0,1,16]},
 lh:{n:'Línea horizontal',g:'Textos y líneas',p:'',h:'<path d="M0 0H18" stroke-dasharray="2.5 1.5"/>',pins:[],b:[0,-1,18,1]},
@@ -401,13 +407,14 @@ function check(){const R=[],add=(e,i,p,k,x='')=>R.push({e,i,p:p?.id,m:(p?.g?p.g+
  all.forEach(({s,i,p})=>{if(p.t=='qe')return;const d=sy(p),q=pins(p),open=q.filter(v=>!s.wires.some(w=>onWire(v,w))&&!s.parts.some(z=>z!=p&&pins(z).some(u=>same(u,v))));
   const need=p.t=='x'?open:d.q?open.length==q.length?open:[]:open;if(need.length)add(0,i,p,'bornes sin conectar',need.map(v=>v[2]).filter(Boolean).join(', '));
   if(p.t=='nota'){const b=body(p),q=s.parts.filter(o=>!DECO(o.t)).find(o=>{const c=body(o);return c[0]<b[2]&&c[2]>b[0]&&c[1]<b[3]&&c[3]>b[1]});if(q||s.wires.some(w=>w.p.some((v,k)=>k&&segHit(w.p[k-1],v,b))))R.push({e:0,i,p:p.id,m:tr('Nota que tapa el dibujo')+(q?.g?': '+q.g:'')});return}
-  if(p.t=='qe'||isL(p.t)||p.t=='txt'||p.t=='pe')return;
+  if(p.t=='qe'||isL(p.t)||p.t=='txt'||p.t=='pe'||p.t=='tg')return;
   if(p.t=='sig'){if(all.filter(o=>o.p.t=='sig'&&o.p.g==p.g).length<2)add(1,i,p,'señal sin pareja');return}
   if(p.t=='x'){const k=strip(s,p)+':'+q[0][2];if(xt[k])add(1,i,p,'borna repetida',q[0][2]);xt[k]=1;return}
   if(!p.g)return add(1,i,p,'Símbolo sin etiqueta');
   if((isC(p)||p.t=='k3')&&!all.some(o=>sy(o.p).k&&o.p.g==p.g))add(1,i,p,'contacto sin bobina');
   if(isF(p)&&!all.some(o=>o.p.t=='fr'&&o.p.g==p.g))add(1,i,p,'contacto sin relé térmico');
   if(d.k&&p.t!='tele'&&!d.m&&!all.some(o=>sy(o.p).c&&o.p.g==p.g))add(0,i,p,'bobina sin contactos');
+  if(/^t[nf][oc]$/.test(p.t)){const k=p.t[1]=='n'?'tof':'ton',o=k=='tof'?'ton':'tof';if(all.some(q=>q.p.t==k&&q.p.g==p.g)&&!all.some(q=>q.p.t==o&&q.p.g==p.g))add(0,i,p,'contacto temporizado de otro tipo que su relé')}
   const sw=/^(p|s|f)n[oc]$|^emg$|^fcn|^niv/.test(p.t);
   if(!isC(p)&&!isF(p)&&p.t!='k3'&&!sw){if(tags[p.g])add(1,i,p,d.k?'bobina repetida':'etiqueta repetida');tags[p.g]=1}
   if(isC(p)||isF(p)||sw||d.m)q.forEach(v=>{const k=p.g+' '+v[2];if(v[2]&&pn[k])add(1,i,p,'borne repetido',v[2]);pn[k]=1})});
@@ -569,7 +576,7 @@ $('wcol').addEventListener('change',()=>ui());
 /* --- colocar y cablear --- */
 function place(t,x,y){
  const d=S[t],p={id:id(),t,x,y,g:''},follows=isC({t})||isF({t})||t=='x'||t=='k3';
- p.g=t=='nota'||isL(t)?'':t=='txt'||t=='pe'?tr(d.p):follows?own||d.p+'1':nextTag(tr(d.p));
+ p.g=t=='nota'||isL(t)?'':t=='txt'||t=='pe'||t=='tg'?tr(d.p):follows?own||d.p+'1':nextTag(tr(d.p));
  const n=t=='x'?[freeX(p.g),'']:freePins(t,p.g);if(n)p.n=n;
  fit(p);edit(()=>sh().parts.push(p));tool=null;own=null;select(p.id);if(t=='nota'){BC.remove('min');ui();$('e-g')?.focus()}}
 /* --- trazado: imán a los bornes y rodeo de símbolos --- */
