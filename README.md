@@ -26,6 +26,7 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 - Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o inglés.
 - Exportación a PDF en A4 o A3, siempre con fondo claro.
 - Exportación a DXF (R12, por capas), SVG y PNG.
+- Lectura y escritura de proyectos de [QElectroTech](https://qelectrotech.org) (`.qet`), con sus símbolos y conexiones.
 - Importación de DXF de texto como fondo para calcar.
 
 ## Datos
