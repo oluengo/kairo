@@ -10,6 +10,7 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 
 ## Funciones
 
+- En escritorio, menús arriba, panel lateral plegable y buscador de símbolos.
 - Símbolos de estilo IEC: relés, contactos, temporizados, contactores, pulsadores, detectores, bornas, protecciones, motores, variador, arrancador suave, relé de seguridad, relé de nivel, PLC y toma de corriente.
 - Cables y puentes de colores, con sección y numeración automática de hilos. Tipos propios para +24 V, +12 V, 0 V y señal sin tensión.
 - Los cables se enganchan a los bornes y rodean los símbolos.
@@ -40,3 +41,7 @@ Las plantillas son orientativas. La revisión detecta fallos de dibujo, pero no 
 ## Dependencias
 
 Se cargan desde jsDelivr: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2 y [svg2pdf.js](https://github.com/yWorks/svg2pdf.js) 2.2.4.
+
+## Licencia
+
+[MIT](LICENSE).
