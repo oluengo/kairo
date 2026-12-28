@@ -43,6 +43,8 @@ pip install playwright
 for t in tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py tests/materiales.py; do python3 $t; done
 ```
 
+After changing `kairo.js`, run `python3 tests/version.py --pon`.
+
 ## Credits
 
 Made with [jsPDF](https://github.com/parallax/jsPDF), [svg2pdf.js](https://github.com/yWorks/svg2pdf.js), [Inter](https://github.com/rsms/inter) and [Liberation Sans](https://github.com/liberationfonts/liberation-fonts). They are in `lib/`, with their [licenses](lib/LICENSES.md).
