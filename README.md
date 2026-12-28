@@ -6,7 +6,7 @@
 
 ## Uso
 
-Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nada. Hace falta conexión para cargar el generador de PDF y la tipografía.
+Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nada. El PDF se genera sin conexión; la letra de los menús se carga de Google Fonts.
 
 ## Funciones
 
@@ -25,7 +25,7 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 - Un proyecto JSON se abre en una pestaña nueva o se añade al esquema abierto.
 - Plantillas: arranque directo, inversor de giro, estrella-triángulo y dos bombas alternadas.
 - Cajetín con logo y aviso opcional de uso interno, en castellano, catalán o inglés.
-- Exportación a PDF en A4 o A3, siempre con fondo claro.
+- Exportación a PDF en A4 o A3, siempre con fondo claro y con la fuente incrustada (Ω, Δ, φ, µ, ≥, ±…).
 - Exportación a DXF (R12, por capas), SVG y PNG.
 - Lectura y escritura de proyectos de [QElectroTech](https://qelectrotech.org) (`.qet`), con sus símbolos y conexiones.
 - Importación de DXF de texto como fondo para calcar.
@@ -40,7 +40,14 @@ Las plantillas son orientativas. La revisión detecta fallos de dibujo, pero no 
 
 ## Dependencias
 
-Se cargan desde jsDelivr: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2 y [svg2pdf.js](https://github.com/yWorks/svg2pdf.js) 2.2.4.
+Van en el repo, en `lib/`: jsPDF 4.2.1, svg2pdf.js 2.10.0 y la fuente del PDF. Sus licencias, en [`lib/LICENCIAS.md`](lib/LICENCIAS.md).
+
+## Pruebas
+
+```
+pip install playwright
+python3 tests/pdf.py        # necesita poppler-utils
+```
 
 ## Licencia
 

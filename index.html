@@ -944,10 +944,11 @@ $('exp').onclick=e=>{const k=e.target.dataset.e;if(k)exportar(k)};$('dxfin').onc
 $('save').onclick=()=>out(fname()+'.json',new Blob([snap()],{type:'application/json'}));
 $('size').value='a4';
 $('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;hint('Generando PDF…');try{
- if(!window.jspdf||!window.svg2pdf)throw Error('lib');
+ if(!window.jspdf||!window.svg2pdf||!window.KAIRO_FUENTE?.bold)throw Error('lib');
  const z=$('size').value,W=z=='a3'?420:297,H=z=='a3'?297:210,doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:z,compress:true});
+ for(const v of['normal','bold']){/* svg2pdf mide el texto en el navegador: necesita la misma letra */if(![...document.fonts].some(f=>f.family=='kairo'&&f.weight==v))document.fonts.add(await new FontFace('kairo',Uint8Array.from(atob(KAIRO_FUENTE[v]),c=>c.charCodeAt(0)),{weight:v}).load());doc.addFileToVFS(`kairo-${v}.ttf`,KAIRO_FUENTE[v]);doc.addFont(`kairo-${v}.ttf`,'kairo',v)}doc.setFont('kairo','normal');
  doc.setProperties({title:st.meta.maniobra||'Esquema eléctrico',author:st.meta.autor||'',subject:st.meta.empresa||''});
- for(let i=0;i<pages();i++){if(i)doc.addPage(z,'landscape');const d=document.createElement('div');d.style.cssText='position:absolute;left:-9999px;top:0';d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="297" height="210" viewBox="0 0 297 210">${i<st.sheets.length?draw(i,false):listPage(i-st.sheets.length)}</svg>`;document.body.append(d);try{await svg2pdf.svg2pdf(d.firstChild,doc,{x:0,y:0,width:W,height:H})}finally{d.remove()}}
+ for(let i=0;i<pages();i++){if(i)doc.addPage(z,'landscape');const d=document.createElement('div');d.style.cssText='position:absolute;left:-9999px;top:0';d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="297" height="210" viewBox="0 0 297 210">${i<st.sheets.length?draw(i,false):listPage(i-st.sheets.length)}</svg>`.replace(/font-family="helvetica"/g,'font-family="kairo"');document.body.append(d);try{await svg2pdf.svg2pdf(d.firstChild,doc,{x:0,y:0,width:W,height:H})}finally{d.remove()}}
  await out(fname()+'.pdf',doc.output('blob'))}catch(e){console.error(e);hint(e.message=='lib'?'Falta cargar el generador de PDF. Revisa la conexión y recarga.':'No se pudo generar el PDF.')}b.disabled=false};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='Escape'){pop();tool=null;wire=null;ui()}if((e.key=='Delete'||e.key=='Backspace')&&(sel||grp.size))act2('del');if((e.ctrlKey||e.metaKey)&&grp.size&&e.key=='c')act2('gcopy');if((e.ctrlKey||e.metaKey)&&clip&&e.key=='v')act2('paste');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();hist(...(e.shiftKey?[re,un]:[un,re]))}if(e.key=='r'&&!e.ctrlKey&&!e.metaKey&&sh().parts.some(p=>p.id==sel))act2('rot')});
 function start(d){docs=Array.isArray(d?.docs)?d.docs.filter(x=>/^esquemas-v1(-\d+)?$/.test(x?.k)&&ok(x.st)):[];let a=d?.a;
@@ -959,6 +960,7 @@ function start(d){docs=Array.isArray(d?.docs)?d.docs.filter(x=>/^esquemas-v1(-\d
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.4/dist/svg2pdf.umd.min.js"></script>
+<script src="lib/fuente.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/svg2pdf.umd.min.js"></script>
 </body></html>
