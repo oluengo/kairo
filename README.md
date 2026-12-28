@@ -16,6 +16,7 @@
 - **Wires and bridges** in colours, with cross-section and automatic wire numbers. Own types for +24 V, +12 V, 0 V and volt-free signals. They snap to pins, go around symbols and follow them when you move them.
 - **Notes and dividing lines** inside the frame, and an automatic legend with the colours used on each sheet.
 - **Cross-references** between coils and contacts, a **terminal list** with connections, wires and bridges, and a **check** for drawing mistakes.
+- **Bill of materials:** one line per device, with quantity, type, description and part number. As the last sheet of the PDF and as CSV.
 - **Several schematics at once**, in tabs, with copy and paste between them.
 - **Templates:** direct-on-line starter, reversing starter, star-delta and two alternating pumps.
 - **Title block** with logo and an optional internal-use notice, in its own language.
@@ -39,7 +40,7 @@ Tests (Python, with Chrome and `poppler-utils`):
 
 ```
 pip install playwright
-for t in tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py; do python3 $t; done
+for t in tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py tests/materiales.py; do python3 $t; done
 ```
 
 ## Credits

@@ -27,7 +27,7 @@ with navegador(accept_downloads=True) as (c, url), tempfile.TemporaryDirectory()
         comprobar(TEXTO in txt, f"{tam}: «{TEXTO}» sale entero")
         for s in MAS.split():
             comprobar(s in txt, f"{tam}: {s}")
-        for s in ("KM1", "Emergencia", "2 de 3", "Tensión de mando"):
+        for s in ("KM1", "Emergencia", "2 de 4", "Tensión de mando"):
             comprobar(s in txt, f"{tam}: {s}")
         xml = subprocess.run(["pdftohtml", "-xml", "-stdout", "-i", f], capture_output=True, text=True).stdout
         fuentes = set(re.findall(r'<fontspec [^>]*family="([^"]+)"', xml))
