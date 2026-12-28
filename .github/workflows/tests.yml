@@ -1,8 +1,11 @@
+# On main, pages.yml runs these tests before publishing.
 name: Tests
 
 on:
   push:
+    branches-ignore: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -18,5 +21,5 @@ jobs:
       - name: Run every test, even if one fails
         run: |
           fallo=0
-          for t in flujo pdf pestanas edicion; do echo "== $t"; python3 tests/$t.py || fallo=1; done
+          for t in flujo pdf pestanas edicion materiales; do echo "== $t"; python3 tests/$t.py || fallo=1; done
           exit $fallo
