@@ -1,0 +1,22 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04  # Playwright no admite aún ubuntu-latest (26.04)
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: pip install playwright==1.63.0
+      - name: Run every test, even if one fails
+        run: |
+          fallo=0
+          for t in flujo pdf pestanas edicion; do echo "== $t"; python3 tests/$t.py || fallo=1; done
+          exit $fallo

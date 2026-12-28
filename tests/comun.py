@@ -23,9 +23,14 @@ def navegador(**opciones):
         b = p.chromium.launch(executable_path=shutil.which("google-chrome") or None)
         c = b.new_context(**{"viewport": {"width": 1300, "height": 850}, "locale": "es-ES", **opciones})
         c.set_default_timeout(8000)
-        c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
-        c.errores = []
-        c.on("page", lambda g: g.on("pageerror", lambda e: c.errores.append(str(e))))
+        c.errores = []  # fallos de JavaScript, bloqueos de la CSP y peticiones a otros servidores
+        c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: (c.errores.append("pide " + r.request.url), r.abort()))
+
+        def vigila(g):
+            g.on("pageerror", lambda e: c.errores.append(str(e)))
+            g.on("console", lambda m: m.type == "error" and c.errores.append(m.text))
+
+        c.on("page", vigila)
         try:
             yield c, url
         finally:
