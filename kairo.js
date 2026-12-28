@@ -848,3 +848,4 @@ $('conf').onclick=e=>{const b=e.target.closest('button');if(b)resolver(b.id=='cf
 $('copia').onclick=()=>{try{const o=JSON.parse(leer(COPIA)).st;if(!ok(o))throw 0;addDoc(o)}catch{hint('No se pudo abrir la copia.')}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+// error a propósito
