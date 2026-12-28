@@ -64,12 +64,14 @@ header #pdf{background:var(--ac);color:var(--on);font-weight:600;width:56px;marg
 #cv [fill="#9cc8ff"]{fill:light-dark(#9cc8ff,#2459a8)}#cv [stroke="#9cc8ff"]{stroke:light-dark(#9cc8ff,#2459a8)}
 
 .fl{position:absolute;bottom:10px;background:var(--bg);border-radius:14px;box-shadow:0 3px 14px #10183030}
+#conf{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 8px 8px 16px;background:var(--bg);border:1px solid light-dark(#e2a93b,#8f7730);border-radius:14px;box-shadow:0 3px 14px #10183030;font-size:15px;font-weight:500}#conf span{flex:1 1 auto}#conf button{min-height:40px;font-size:14px;padding:0 12px}#cfload{background:var(--ac);color:var(--on)}
 #zoom{right:10px;display:flex;overflow:hidden}
 #zoom button{padding:0;width:44px;background:none;font-size:20px;display:grid;place-items:center;border-radius:0}
 #multi{left:10px;padding:0;width:44px;display:grid;place-items:center}#multi[aria-pressed=true]{background:var(--ac);color:var(--on)}
 </style>
 <div id="stage"><svg id="cv" preserveAspectRatio="xMidYMid meet" aria-label="Hoja del esquema"></svg>
 <button id="multi" class="fl ic" aria-pressed="false" aria-label="Seleccionar varios"><svg viewBox="0 0 20 20" stroke-dasharray="3 2.4"><rect x="2" y="2" width="16" height="16" rx="3"/></svg></button>
+<div id="conf" role="alert" hidden><span>Este proyecto se ha cambiado en otra pestaña</span><button id="cfload">Cargar lo nuevo</button><button id="cfkeep">Quedarme con esto</button></div>
 <div id="zoom" class="fl ic"><button id="zo" aria-label="Alejar">−</button><button id="fit" aria-label="Ver hoja entera o ampliada"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zi" aria-label="Acercar">+</button></div></div>
 <style>
 aside{position:relative;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line)}
@@ -150,7 +152,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:4px 20px;padding:0 1
 <div class="r"><button id="addsh">Añadir hoja</button><button id="delsh">Borrar hoja</button></div>
 </section><section data-s="exp"><h2>Exportar</h2><div class="r" id="exp" style="margin:0"><button data-e="dxf">DXF de esta hoja</button><button data-e="dxfs">DXF de todas (zip)</button><button data-e="qet">QElectroTech (.qet)</button><button data-e="svg">SVG</button><button data-e="png">PNG</button></div><p>DXF sirve para AutoCAD, EPLAN y otros CAD: pasa el dibujo por capas, sin el logo ni la lógica eléctrica. El .qet sí conserva símbolos y conexiones.</p>
 </section><section data-s="fondo"><h2>Fondo para calcar</h2><div class="r" style="margin:0"><button id="dxfin">Importar DXF</button><button id="nobg">Quitar fondo</button></div><input type="file" id="fdxf" hidden><p>El DXF se ve en gris y no se edita. También sale en el PDF, salvo que lo quites.</p>
-</section><section data-s="pro"><h2>Proyecto</h2><div class="r" style="margin:0"><button id="save">Guardar proyecto (JSON)</button><button id="open">Abrir en pestaña nueva</button><button id="join">Añadir a este esquema</button><button id="newdoc">Pestaña nueva</button><button id="blank">Empezar en blanco</button></div>
+</section><section data-s="pro"><h2>Proyecto</h2><div class="r" style="margin:0"><button id="save">Guardar proyecto (JSON)</button><button id="open">Abrir en pestaña nueva</button><button id="join">Añadir a este esquema</button><button id="newdoc">Pestaña nueva</button><button id="blank">Empezar en blanco</button><button id="copia" hidden>Abrir la copia anterior</button></div>
 <input type="file" id="fopen" multiple hidden>
 <p>Todas las pestañas se guardan en este navegador. Guardar proyecto descarga solo la pestaña abierta. Puedes abrir o añadir archivos .json de kairo y .qet de QElectroTech.</p>
 <p>El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.</p></section><nav class="ft"><a href="https://github.com/oluengo/kairo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Código en GitHub</a><a href="https://github.com/oluengo/kairo/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a><a href="https://github.com/oluengo/kairo/issues/new" target="_blank" rel="noopener">Avisar de un fallo</a><a href="https://oluengo.github.io/" target="_blank" rel="noopener">Más apps</a></nav></div>
@@ -193,6 +195,8 @@ Object.assign(CA,{'NA temp. conexión':'NA temp. connexió','NC temp. conexión'
 Object.assign(EN,{'NA temp. conexión':'NO on-delay','NC temp. conexión':'NC on-delay','NA temp. desconexión':'NO off-delay','NC temp. desconexión':'NC off-delay','Timbre':'Bell','Tierra general':'General earth','contacto temporizado de otro tipo que su relé':'timed contact type does not match its relay'});
 Object.assign(CA,{'Código en GitHub':'Codi a GitHub','Licencia MIT':'Llicència MIT','Avisar de un fallo':"Avisa d'un error",'Más apps':'Més apps','Plegar panel':'Plega el tauler','Mostrar panel':'Mostra el tauler','Buscar símbolo':'Cerca un símbol','Ningún símbolo con ese nombre.':'Cap símbol amb aquest nom.'});
 Object.assign(EN,{'Código en GitHub':'Code on GitHub','Licencia MIT':'MIT License','Avisar de un fallo':'Report a bug','Más apps':'More apps','Plegar panel':'Hide panel','Mostrar panel':'Show panel','Buscar símbolo':'Find a symbol','Ningún símbolo con ese nombre.':'No symbol with that name.'});
+Object.assign(CA,{'Este proyecto se ha cambiado en otra pestaña':'Aquest projecte ha canviat en una altra pestanya','Cargar lo nuevo':'Carrega el nou','Quedarme con esto':"Em quedo amb això",'Abrir la copia anterior':'Obre la còpia anterior','No se pudo abrir la copia.':"No s'ha pogut obrir la còpia."});
+Object.assign(EN,{'Este proyecto se ha cambiado en otra pestaña':'This project was changed in another tab','Cargar lo nuevo':'Load the new version','Quedarme con esto':'Keep this one','Abrir la copia anterior':'Open the previous copy','No se pudo abrir la copia.':'The copy could not be opened.'});
 const fixed=[];{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(n.data.trim()&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#lang'))fixed.push([n,n.data.trim()])}
 const aria=[...document.querySelectorAll('[aria-label]')].map(e=>[e,e.getAttribute('aria-label')]);
 /* --- símbolos: coordenadas en mm, origen en el primer borne --- */
@@ -524,13 +528,30 @@ const snap=()=>JSON.stringify(st);
 /* --- varios esquemas a la vez: cada pestaña tiene su clave; la primera conserva la de siempre --- */
 const BC=document.body.classList;let docs=[],ak='esquemas-v1',warned=false,sure=null;
 const doc=()=>docs.find(d=>d.k==ak);
-function keep(){const d=doc();if(d)d.st=st;try{localStorage.setItem(ak,snap());localStorage.setItem('esquemas-ix',JSON.stringify({a:ak,ks:docs.map(d=>d.k)}))}catch(e){if(!warned&&e?.name=='QuotaExceededError'){warned=true;setTimeout(()=>hint('No queda espacio para guardar en el navegador. Descarga el JSON.'))}}
+/* dos pestañas del navegador: «visto» es lo último que esta leyó o escribió de cada esquema; si lo guardado ya no es eso, lo cambió otra */
+const visto={},choque=new Set(),cerrados=new Set(),leer=k=>{try{return localStorage.getItem(k)}catch{return null}},COPIA='esquemas-copia';
+const ajeno=k=>{const v=leer(k);return v!==null&&k in visto&&v!==visto[k]?v:null};
+const copiar=v=>localStorage.setItem(COPIA,JSON.stringify({f:Date.now(),st:JSON.parse(v)}));
+function aviso(){const e=$('conf');e.hidden=!choque.has(ak);BC.toggle('choque',!e.hidden);$('copia').hidden=!leer(COPIA)}
+function mira(k){const v=ajeno(k);if(v===null)return false;let o=null;try{o=JSON.parse(v)}catch{}
+ if(!ok(o)||v===(k==ak?snap():JSON.stringify(docs.find(d=>d.k==k)?.st))){visto[k]=v;return false}
+ if(k!=ak&&!choque.has(k)){const d=docs.find(d=>d.k==k);if(d){d.st=o;d.un=[];d.re=[];d.cur=0}visto[k]=v;return false}
+ choque.add(k);return true}
+addEventListener('storage',e=>{if(e.key==COPIA)return aviso();if(!docs.some(d=>d.k==e.key)||e.newValue===null)return;mira(e.key);tabs();aviso()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){mira(ak);aviso()}});
+addEventListener('beforeunload',e=>{if([...choque].some(k=>(k==ak?snap():JSON.stringify(docs.find(d=>d.k==k)?.st))!==visto[k]))e.preventDefault()});
+const lleno=()=>setTimeout(()=>hint('No queda espacio para guardar en el navegador. Descarga el JSON.'));
+function resolver(nuevo){const v=leer(ak),mio=snap();try{
+ if(nuevo){const o=JSON.parse(v);if(!ok(o))throw 0;if(mio!==visto[ak])copiar(mio);visto[ak]=v;choque.delete(ak);un.push(mio);re=[];st=o;cur=Math.min(cur,o.sheets.length-1);sel=null;grp=new Set();multi=false;tool=null;wire=null;pv=-1;const d=doc();if(d)d.st=st;fix();fillMeta();reset();props()}
+ else{if(v!==null){copiar(v);visto[ak]=v}choque.delete(ak);keep()}}catch{lleno()}ui();aviso()}
+function keep(){const d=doc();if(d)d.st=st;if(!choque.has(ak)&&!mira(ak))try{const v=snap();localStorage.setItem(ak,v);visto[ak]=v;let ks=[];try{ks=JSON.parse(leer('esquemas-ix'))?.ks||[]}catch{}ks=[...new Set([...docs.map(d=>d.k),...ks])].filter(k=>!cerrados.has(k));localStorage.setItem('esquemas-ix',JSON.stringify({a:ak,ks}))}catch(e){if(!warned&&e?.name=='QuotaExceededError'){warned=true;lleno()}}
+ aviso();
  window.claude?.hot?.snapshot(()=>({st,cur,a:ak,docs:docs.map(d=>({k:d.k,st:d.k==ak?st:d.st}))}))}
 function park(){const d=doc();if(d)Object.assign(d,{st,un,re,cur})}
 function show(k){const d=docs.find(x=>x.k==k);if(!d)return;ak=k;st=d.st;un=d.un||[];re=d.re||[];cur=d.cur||0;sel=null;grp=new Set();multi=false;tool=null;wire=null;pv=-1;sure=null;mode='sym';BC.add('min');fix();fillMeta();reset();props();keep();ui()}
-function addDoc(o){park();let n=2;while(docs.some(d=>d.k=='esquemas-v1-'+n))n++;docs.push({k:'esquemas-v1-'+n,st:o});show('esquemas-v1-'+n)}
+function addDoc(o){park();let n=2;while(docs.some(d=>d.k=='esquemas-v1-'+n)||leer('esquemas-v1-'+n)!==null)n++;cerrados.delete('esquemas-v1-'+n);docs.push({k:'esquemas-v1-'+n,st:o});show('esquemas-v1-'+n)}
 const vacio=q=>q.sheets.every(s=>!s.parts.length&&!s.wires.length&&!s.bg);
-function closeDoc(k){const i=docs.findIndex(d=>d.k==k);if(i<0||docs.length<2)return;park();docs.splice(i,1);try{localStorage.removeItem(k)}catch{}show(k==ak?docs[Math.max(0,i-1)].k:ak)}
+function closeDoc(k){const i=docs.findIndex(d=>d.k==k);if(i<0||docs.length<2)return;park();docs.splice(i,1);try{const v=ajeno(k);if(v!==null)copiar(v);localStorage.removeItem(k)}catch{}choque.delete(k);delete visto[k];cerrados.add(k);show(k==ak?docs[Math.max(0,i-1)].k:ak)}
 function tabs(){const e=$('docs');e.hidden=docs.length<2;if(docs.length<2)return;e.replaceChildren(...docs.map((d,i)=>{const q=d.k==ak?st:d.st,w=document.createElement('span'),b=document.createElement('button'),x=document.createElement('button');w.className=d.k==ak?'a':'';b.dataset.k=d.k;b.setAttribute('aria-pressed',d.k==ak);b.textContent=q.meta.maniobra||q.meta.plano||tr('Sin título')+' '+(i+1);x.className='x'+(sure==d.k?' sure':'');x.dataset.x=d.k;x.textContent=sure==d.k?tr('¿Cerrar?'):'×';x.setAttribute('aria-label',tr('Cerrar pestaña'));w.append(b,x);return w}));(e.querySelector('.sure')||e.querySelector('.a'))?.scrollIntoView({block:'nearest',inline:'nearest'})}
 /* añade las hojas de otro proyecto: cambia las etiquetas que ya existan para no mezclar relés, bornas ni señales */
 function join(o){const mine=st,c=cur;st=o;cur=0;fix();o=st;st=mine;cur=c;fix();if(o.lib)st.lib={...o.lib,...st.lib};
@@ -954,9 +975,11 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 function start(d){docs=Array.isArray(d?.docs)?d.docs.filter(x=>/^esquemas-v1(-\d+)?$/.test(x?.k)&&ok(x.st)):[];let a=d?.a;
  if(!docs.length){const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},ix=get('esquemas-ix'),ks=Array.isArray(ix?.ks)?ix.ks.filter(k=>/^esquemas-v1(-\d+)?$/.test(k)):['esquemas-v1'];docs=[...new Set(ks)].map(k=>({k,st:get(k)})).filter(x=>ok(x.st));a=ix?.a}
  let o=ok(d?.st)?d.st:null;ak=docs.some(x=>x.k==a)?a:docs[0]?.k||'esquemas-v1';if(!o)o=doc()?.st;
- if(ok(o)){st=o;cur=d?.cur||0}else{st=demo();number();cur=1;st.meta.ej=1}if(doc())doc().st=st;else docs=[{k:ak,st}];
+ if(ok(o)){st=o;cur=d?.cur||0}else{st=demo();number();cur=1;st.meta.ej=1}if(doc())doc().st=st;else docs=[{k:ak,st}];docs.forEach(d=>visto[d.k]=leer(d.k));
  if(st.meta.ej==null&&['Bomba de ejemplo',CA['Bomba de ejemplo'],EN['Bomba de ejemplo']].includes(st.meta.proyecto))st.meta.ej=1;
- fix();reset();fillMeta();props();ui()}
+ fix();reset();fillMeta();props();ui();aviso()}
+$('conf').onclick=e=>{const b=e.target.closest('button');if(b)resolver(b.id=='cfload')};
+$('copia').onclick=()=>{try{const o=JSON.parse(leer(COPIA)).st;if(!ok(o))throw 0;addDoc(o)}catch{hint('No se pudo abrir la copia.')}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

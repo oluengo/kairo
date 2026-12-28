@@ -32,7 +32,7 @@ Abre la web, o `index.html` en un navegador. No hay que instalar ni compilar nad
 
 ## Datos
 
-El esquema se guarda en el navegador y no se envía a ningún servidor. «Guardar proyecto (JSON)» descarga una copia en JSON.
+El esquema se guarda en el navegador y no se envía a ningún servidor. Si lo cambias en dos pestañas del navegador, kairo avisa antes de guardar y conserva una copia de lo que se sustituye. «Guardar proyecto (JSON)» descarga una copia en JSON.
 
 ## Aviso
 
@@ -47,6 +47,7 @@ Van en el repo, en `lib/`: jsPDF 4.2.1, svg2pdf.js 2.10.0 y la fuente del PDF. S
 ```
 pip install playwright
 python3 tests/pdf.py        # necesita poppler-utils
+python3 tests/pestanas.py
 ```
 
 ## Licencia
