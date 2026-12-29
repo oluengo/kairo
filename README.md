@@ -14,7 +14,7 @@
 
 - **IEC-style symbols:** relays, contacts, timers, contactors, push buttons, sensors, terminals, protection, motors, variable speed drive, soft starter, safety relay, level relay, PLC and socket. On a computer, search them by name.
 - **Wires and bridges** in colours, with cross-section and automatic wire numbers. Own types for +24 V, +12 V, 0 V and volt-free signals. They snap to pins, go around symbols and follow them when you move them.
-- **Notes and dividing lines** inside the frame, and an automatic legend with the colours used on each sheet.
+- **Notes, boxes and dividing lines** inside the frame (drag a corner to resize them), and an automatic legend with the colours used on each sheet.
 - **Cross-references** between coils and contacts, a **terminal list** with connections, wires and bridges, and a **check** for drawing mistakes.
 - **Bill of materials:** one line per device, with quantity, type, description and part number. As the last sheet of the PDF and as CSV.
 - **Several schematics at once**, in tabs, with copy and paste between them.
@@ -40,7 +40,7 @@ Tests (Python, with Chrome and `poppler-utils`):
 
 ```
 pip install playwright
-for t in tests/version.py tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py tests/materiales.py; do python3 $t; done
+for t in tests/version.py tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py tests/materiales.py tests/cajas.py; do python3 $t; done
 ```
 
 After changing `kairo.js`, run `python3 tests/version.py --pon`.
