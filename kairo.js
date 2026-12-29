@@ -46,6 +46,8 @@ Object.assign(EN,{"Lista de materiales": "Bill of materials", "Lista de material
 Object.assign(CA,{"Recuadro": "Requadre", "Añadir recuadro": "Afegeix un requadre", "Título (opcional)": "Títol (opcional)", "Ancho (mm)": "Amplada (mm)", "Alto (mm)": "Alçada (mm)", "Según el texto": "Segons el text", "Muy grande": "Molt gran", "Arrastra una esquina para cambiar el tamaño.": "Arrossega una cantonada per canviar la mida.", "Arrastra de esquina a esquina, o toca para colocar": "Arrossega de cantonada a cantonada, o toca per col·locar"});
 Object.assign(EN,{"Recuadro": "Box", "Añadir recuadro": "Add box", "Título (opcional)": "Title (optional)", "Ancho (mm)": "Width (mm)", "Alto (mm)": "Height (mm)", "Según el texto": "Fits the text", "Muy grande": "Very large", "Arrastra una esquina para cambiar el tamaño.": "Drag a corner to change the size.", "Arrastra de esquina a esquina, o toca para colocar": "Drag from corner to corner, or tap to place"});
 CA['Nº de revisión']='Núm. de revisió';EN['Nº de revisión']='Revision no.';
+Object.assign(CA,{"Título": "Títol", "Borrar este cable": "Esborra aquest cable", "Borrar este puente": "Esborra aquest pont", "Cable borrado. Puedes volver atrás con Deshacer.": "Cable esborrat. Pots tornar enrere amb Desfés."});
+Object.assign(EN,{"Título": "Title", "Borrar este cable": "Delete this wire", "Borrar este puente": "Delete this bridge", "Cable borrado. Puedes volver atrás con Deshacer.": "Wire deleted. You can go back with Undo."});
 const fixed=[];{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(n.data.trim()&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#lang'))fixed.push([n,n.data.trim()])}
 const aria=[...document.querySelectorAll('[aria-label]')].map(e=>[e,e.getAttribute('aria-label')]);
 /* --- símbolos: coordenadas en mm, origen en el primer borne --- */
@@ -402,8 +404,8 @@ function tiradores(){const p=conCaja();if(!p)return'';const b=box(p),k=1/($('cv'
  return[['nw',b[0],b[1]],['ne',b[2],b[1]],['sw',b[0],b[3]],['se',b[2],b[3]]].map(([c,x,y])=>`<circle cx="${x}" cy="${y}" r="${v}" fill="#ffffff" stroke="#3155f5" stroke-width="${v/2.6}" pointer-events="none"/><circle data-h="${c}" cx="${x}" cy="${y}" r="${R}" fill="#000" fill-opacity="0" style="cursor:${c=='nw'||c=='se'?'nwse':'nesw'}-resize"/>`).join('')}
 const setView=()=>{$('cv').setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);const g=$('tir');if(g)g.innerHTML=tiradores()};
 function paint(){if(pv>=listN())pv=-1;if(pv>=0){$('cv').innerHTML=listPage(pv);return}
- const sw=sh().wires.find(w=>w.id==sel);$('cv').innerHTML=draw(cur,true)+((mode=='wire'||mode=='link')&&!tool?sh().parts.flatMap(pins).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.3" fill="#3155f5" fill-opacity=".35" stroke="#3155f5" stroke-width=".8" pointer-events="none"/>`).join(''):'')+(ln?part(cur,{...ln,id:''},false,sh()):'')+(np?`<path d="${path(np)}" fill="none" stroke="#3155f5" stroke-width=".9"/>${[np[0],np.at(-1)].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#3155f5"/>`).join('')}`:'')+(sw?ends(sw).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#ffffff" stroke="#3155f5" stroke-width=".6" pointer-events="none"/>`).join(''):'')+'<g id="tir">'+tiradores()+'</g>'+(mq?`<rect x="${Math.min(mq[0],mq[2])}" y="${Math.min(mq[1],mq[3])}" width="${Math.abs(mq[2]-mq[0])}" height="${Math.abs(mq[3]-mq[1])}" fill="#3155f5" fill-opacity=".1" stroke="#3155f5" stroke-width=".4" stroke-dasharray="2 1"/>`:'')+(wire?`<path d="${path(wire)}" fill="none" stroke="#3155f5" stroke-width=".9"/><circle cx="${wire.at(-1)[0]}" cy="${wire.at(-1)[1]}" r="1.4" fill="#3155f5"/>`:'')}
-function hint(m){const h=m?tr(m):wire?tr('Toca el siguiente punto'):tool?isL(tool)?tr('Toca para dividir toda la hoja o arrastra para un tramo'):tool=='rec'||tool=='nota'?tr('Arrastra de esquina a esquina, o toca para colocar')+': '+tr(S[tool].n):tr('Toca la hoja para colocar')+': '+tr(S[tool].n):mode=='wire'||mode=='link'?tr('Toca el punto de inicio'):multi&&!grp.size?tr('Arrastra un recuadro o toca elementos'):'';$('hint').hidden=!h;$('msg').textContent=h;$('done').hidden=!(wire||tool);$('done').textContent=tr(wire?'Terminar':'Cancelar')}
+ const sw=sh().wires.find(w=>w.id==sel);$('cv').innerHTML=draw(cur,true)+((mode=='wire'||mode=='link')&&!tool?sh().parts.flatMap(pins).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.3" fill="#3155f5" fill-opacity=".35" stroke="#3155f5" stroke-width=".8" pointer-events="none"/>`).join(''):'')+(ln?part(cur,{...ln,id:''},false,sh()):'')+(np?`<path d="${path(np)}" fill="none" stroke="#3155f5" stroke-width=".9"/>${[np[0],np.at(-1)].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#3155f5"/>`).join('')}`:'')+(origen()?`<path d="${path(origen().p)}" fill="none" stroke="#d3202a" stroke-opacity=".35" stroke-width="3" pointer-events="none"/>`:'')+(sw?ends(sw).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#ffffff" stroke="#3155f5" stroke-width=".6" pointer-events="none"/>`).join(''):'')+'<g id="tir">'+tiradores()+'</g>'+(mq?`<rect x="${Math.min(mq[0],mq[2])}" y="${Math.min(mq[1],mq[3])}" width="${Math.abs(mq[2]-mq[0])}" height="${Math.abs(mq[3]-mq[1])}" fill="#3155f5" fill-opacity=".1" stroke="#3155f5" stroke-width=".4" stroke-dasharray="2 1"/>`:'')+(wire?`<path d="${path(wire)}" fill="none" stroke="#3155f5" stroke-width=".9"/><circle cx="${wire.at(-1)[0]}" cy="${wire.at(-1)[1]}" r="1.4" fill="#3155f5"/>`:'')}
+function hint(m){const h=m?tr(m):wire?tr('Toca el siguiente punto'):tool?isL(tool)?tr('Toca para dividir toda la hoja o arrastra para un tramo'):tool=='rec'||tool=='nota'?tr('Arrastra de esquina a esquina, o toca para colocar')+': '+tr(S[tool].n):tr('Toca la hoja para colocar')+': '+tr(S[tool].n):mode=='wire'||mode=='link'?tr('Toca el punto de inicio'):multi&&!grp.size?tr('Arrastra un recuadro o toca elementos'):'';$('hint').hidden=!h;$('msg').textContent=h;$('done').hidden=!(wire||tool);$('done').textContent=tr(wire?.length>1?'Terminar':'Cancelar');$('delw').hidden=!origen();$('delw').textContent=tr(origen()?.k?'Borrar este puente':'Borrar este cable')}
 const snap=()=>JSON.stringify(st);
 /* --- varios esquemas a la vez: cada pestaña tiene su clave; la primera conserva la de siempre --- */
 const BC=document.body.classList;let docs=[],ak='esquemas-v1',warned=false,sure=null;
@@ -462,7 +464,7 @@ addEventListener('pointerdown',e=>{if(popS&&BC.contains('dock')&&!e.target.close
 const dockQ=matchMedia('(min-width:900px) and (min-height:521px)'),dock=()=>{BC.toggle('dock',dockQ.matches);pop();if(dockQ.matches&&mode=='file')mode='sym';(dockQ.matches?document.body:$('sheet')).append($('p-file'))};dockQ.addEventListener('change',()=>{dock();ui()});try{BC.toggle('fold',localStorage.getItem('esquemas-panel')=='0')}catch{}dock();$('fold').onclick=()=>{fold(!BC.contains('fold'));ui()};
 function quick(){const p=sh().parts.find(x=>x.id==sel),w=sh().wires.find(x=>x.id==sel),B=(a,n)=>`<button data-a="${a}">${tr(n)}</button>`,e=$('quick');let h='';
  if(tool||wire||pv>=0)h='';else if(grp.size)h=`<b>${grp.size}</b>`+B('gdup','Duplicar')+B('gcopy','Copiar')+B('del','Borrar')+B('more','Más');
- else if(p)h=`<b>${esc(p.t=='nota'?tr('Nota'):p.g||tr(sy(p).n))}</b>`+B('rot','Girar')+B('dup','Duplicar')+B('del','Borrar')+B('more','Más');
+ else if(p)h=`<b>${esc(p.t=='nota'?tr('Nota'):p.g||tr(sy(p).n))}</b>`+(p.t=='rec'?B('tit','Título'):B('rot','Girar'))+B('dup','Duplicar')+B('del','Borrar')+B('more','Más');
  else if(w)h=`<b>${tr(w.k?'Puente':'Cable')} ${esc(w.num||'')}</b>`+(w.p.length==3?B('flip','Invertir'):'')+B('avoid','Rodear')+B('del','Borrar')+B('more','Más');
  else if(mode=='wire'||mode=='link')h=`<b></b><button data-a="more"><i style="background:${COL[$('wcol').value]?.[1]}"></i>${tr('Color y sección')}</button>`;
  else if(st.meta.ej&&!multi)h=`<b>${tr('Esto es un ejemplo')}</b>`+B('new','Empezar en blanco');
@@ -492,6 +494,7 @@ $('p-prop').addEventListener('change',e=>{const p=sh().parts.find(x=>x.id==sel),
 function act2(a){
  if(a=='new')return $('blank').click();
  if(a=='end'){sel=null;grp=new Set();multi=false;wire=null;mode='sym';BC.add('min');props();return ui()}
+ if(a=='tit')return escribe();
  if(a=='more'){BC.remove('min');if(BC.contains('dock'))fold(false);return ui()}
  if(a=='all'){multi=true;grp=new Set([...sh().parts,...sh().wires].map(x=>x.id));sel=null;props();return ui()}
  if(a=='gcopy'){clip={lib:st.lib,c:structuredClone(picked()),i:cur,k:ak,n:{}};hint('Copiado. Cambia de hoja y pulsa Pegar en Editar.');return}
@@ -566,7 +569,19 @@ const joined=(a,b)=>{const W=sh().wires,got=new Set(W.filter(w=>onWire(a,w))),L=
 const finish=()=>{if(wire&&wire.length>1&&(twin(wire)||(mode!='link'&&joined(wire[0],wire.at(-1))))){wire=null;ui();return hint('Esos dos puntos ya están unidos.')}
  if(wire)lastEnd={p:wire.at(-1),t:Date.now()};if(wire&&wire.length>1){const w={id:id(),c:$('wcol').value,p:wire};if($('wsec').value&&mode!='link')w.sec=$('wsec').value;if(mode=='link')w.k=1;edit(()=>sh().wires.push(w))}wire=null;ui()};
 const clean=p=>p.filter((a,i)=>!i||!same(a,p[i-1])).filter((a,i,q)=>!i||i==q.length-1||!((q[i-1][0]==a[0]&&a[0]==q[i+1][0])||(q[i-1][1]==a[1]&&a[1]==q[i+1][1])));
-function wtap(q){const sn=snapTo(q);q=sn.p;if(!wire){if(lastEnd&&Date.now()-lastEnd.t<600&&same(lastEnd.p,q))return;if(!sn.on)return hint('Empieza en un borne o en un cable.');wire=[q];ui();return}
+/* qué se ha tocado: lo más cercano al dedo, aunque otro símbolo lo tape. Tocar otra vez en el mismo sitio pasa a lo siguiente */
+const aTramo=(q,a,b)=>Math.hypot(q[0]-entre(q[0],Math.min(a[0],b[0]),Math.max(a[0],b[0])),q[1]-entre(q[1],Math.min(a[1],b[1]),Math.max(a[1],b[1])));
+const aCable=(q,w)=>Math.min(...w.p.slice(1).map((b,i)=>aTramo(q,w.p[i],b)));
+function aPieza(q,p){const b=box(p);if(isL(p.t)){const e=le(p);return aTramo(q,e.slice(0,2),e.slice(2))}
+ if(p.t=='rec'&&!(p.g&&q[0]>=b[0]&&q[1]>=b[1]&&q[1]<=b[1]+6&&q[0]<=b[0]+Math.min(p.w,tw(p.g,3)+4)))return Math.min(aTramo(q,b,[b[2],b[1]]),aTramo(q,[b[0],b[3]],b.slice(2)),aTramo(q,b,[b[0],b[3]]),aTramo(q,[b[2],b[1]],b.slice(2)));
+ return aTramo(q,b.slice(0,2),b.slice(2))}
+let toque=null;
+function elige(q,hit,px){const s=sh(),R=entre(px*mmpx(),1.5,8),L=[...s.wires.map(w=>[w.id,aCable(q,w)]),...s.parts.map(p=>[p.id,aPieza(q,p)])].map(([i,d])=>[i,i==hit?d-.05:d]).filter(v=>v[1]<=R).sort((a,b)=>a[1]-b[1]);
+ const cerca=L.filter(v=>v[1]<=Math.min(R,3)).map(v=>v[0]),k=cerca.indexOf(sel),otra=toque&&k>=0&&Math.hypot(toque[0]-q[0],toque[1]-q[1])<=Math.min(R,3);toque=q;return otra?cerca[(k+1)%cerca.length]:L[0]?.[0]??hit}
+/* en «Cable», el cable existente del que se ha empezado a tirar: se puede borrar ahí mismo */
+let desde=null;const origen=()=>wire?.length==1&&desde?sh().wires.find(w=>w.id==desde):null;
+const borraOrigen=()=>{const w=origen();if(!w)return;wire=null;desde=null;edit(()=>{const s=sh();s.wires=s.wires.filter(x=>x!=w)});hint('Cable borrado. Puedes volver atrás con Deshacer.')};
+function wtap(q,hit){const sn=snapTo(q);q=sn.p;if(!wire){if(lastEnd&&Date.now()-lastEnd.t<600&&same(lastEnd.p,q))return;if(!sn.on)return hint('Empieza en un borne o en un cable.');wire=[q];{const L=sh().wires.filter(w=>onWire(q,w));desde=(L.find(w=>w.id==hit)||(L.length==1?L[0]:null))?.id||null}ui();return}
  const a=wire.at(-1);if(same(a,q))return finish();
  wire.push(...route(a,q,null,wire.length>1?wire:null).slice(1));wire=clean(wire);if(sh().parts.some(p=>pins(p).some(v=>same(v,q)))||sh().wires.some(w=>onWire(q,w)))finish();else ui()}
 const pt=new Map(),cv=$('cv');let g0=null;
@@ -593,11 +608,12 @@ const up=e=>{pt.delete(e.pointerId);if(pt.size||!g0)return;const g=g0;g0=null;
    sh().parts.forEach(p=>{const b=box(p);if(p.t=='rec'?inn(b.slice(0,2))&&inn(b.slice(2)):inn([(b[0]+b[2])/2,(b[1]+b[3])/2]))grp.add(p.id)});sh().wires.forEach(w=>{if(w.p.every(inn))grp.add(w.id)});props();ui()}
   else if(np){const q=np;np=null;if(q.length>1&&g.snapOn&&e.type!='pointercancel'){wire=q;finish()}else{ui();if(q.length>1)hint('Suelta sobre un borne o un cable para unirlo.')}}
   else if(g.drag&&snap()!=g.snap){if(g.drag=='size')props();else if(g.drag!='wire'||g.end)tidy(g.base);un.push(g.snap);re=[];keep();ui()}return}
- if(e.type=='pointercancel'||pv>=0)return;const q=g.at;if(tool)place(tool,...q.map(v=>Math.round(v/5)*5));else if(mode=='wire'||mode=='link')wtap(q);
- else if(multi){if(g.hit){grp.has(g.hit)?grp.delete(g.hit):grp.add(g.hit);props();ui()}}
- else if(g.hit)select(g.hit);else if(sel){sel=null;props();ui()}};
+ if(e.type=='pointercancel'||pv>=0)return;const q=g.at;if(tool)place(tool,...q.map(v=>Math.round(v/5)*5));else if(mode=='wire'||mode=='link')wtap(q,g.hit);
+ else{const px=e.pointerType=='mouse'?6:16;if(multi){const i=g.hit||elige(q,null,px);if(i){grp.has(i)?grp.delete(i):grp.add(i);props();ui()}return}
+ const i=elige(q,g.hit,px);if(i)select(i);else if(sel){sel=null;props();ui()}}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 $('multi').onclick=()=>{const m=!multi;go(m?'prop':mode=='prop'?'sym':mode);BC.add('min');if(m){sel=null;multi=true}else mode='prop';props();ui()};
+$('delw').onclick=borraOrigen;
 $('own').onclick=e=>{const o=e.target.dataset.o;if(o){own=o;owners0()}};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(mm(e.clientX,e.clientY),e.deltaY>0?1.12:.89)},{passive:false});
 const mid=()=>[view.x+view.w/2,view.y+view.h/2];$('zi').onclick=()=>zoomAt(mid(),.7);$('zo').onclick=()=>zoomAt(mid(),1.4);let auto=true,whole=true;
@@ -858,7 +874,7 @@ $('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;hint('Generando PDF�
  doc.setProperties({title:st.meta.maniobra||'Esquema eléctrico',author:st.meta.autor||'',subject:st.meta.empresa||''});
  for(let i=0;i<pages();i++){if(i)doc.addPage(z,'landscape');const d=document.createElement('div');d.style.cssText='position:absolute;left:-9999px;top:0';d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="297" height="210" viewBox="0 0 297 210">${i<st.sheets.length?draw(i,false):listPage(i-st.sheets.length)}</svg>`.replace(/font-family="helvetica"/g,'font-family="kairo"');document.body.append(d);try{await svg2pdf.svg2pdf(d.firstChild,doc,{x:0,y:0,width:W,height:H})}finally{d.remove()}}
  await out(fname()+'.pdf',doc.output('blob'))}catch(e){console.error(e);hint(e.message=='lib'?'Falta cargar el generador de PDF. Revisa la conexión y recarga.':'No se pudo generar el PDF.')}b.disabled=false};
-addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='Escape'){pop();tool=null;wire=null;ui()}if((e.key=='Delete'||e.key=='Backspace')&&(sel||grp.size))act2('del');if((e.ctrlKey||e.metaKey)&&grp.size&&e.key=='c')act2('gcopy');if((e.ctrlKey||e.metaKey)&&clip&&e.key=='v')act2('paste');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();hist(...(e.shiftKey?[re,un]:[un,re]))}if(e.key=='r'&&!e.ctrlKey&&!e.metaKey&&sh().parts.some(p=>p.id==sel))act2('rot')});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='Escape'){pop();tool=null;wire=null;ui()}if(e.key=='Delete'||e.key=='Backspace'){if(origen())borraOrigen();else if(sel||grp.size)act2('del')}if((e.ctrlKey||e.metaKey)&&grp.size&&e.key=='c')act2('gcopy');if((e.ctrlKey||e.metaKey)&&clip&&e.key=='v')act2('paste');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'){e.preventDefault();hist(...(e.shiftKey?[re,un]:[un,re]))}if(e.key=='r'&&!e.ctrlKey&&!e.metaKey&&sh().parts.some(p=>p.id==sel))act2('rot')});
 function start(d){docs=Array.isArray(d?.docs)?d.docs.filter(x=>/^esquemas-v1(-\d+)?$/.test(x?.k)&&ok(x.st)):[];let a=d?.a;
  if(!docs.length){const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},ix=get('esquemas-ix'),ks=Array.isArray(ix?.ks)?ix.ks.filter(k=>/^esquemas-v1(-\d+)?$/.test(k)):['esquemas-v1'];docs=[...new Set(ks)].map(k=>({k,st:get(k)})).filter(x=>ok(x.st));a=ix?.a}
  let o=ok(d?.st)?d.st:null;ak=docs.some(x=>x.k==a)?a:docs[0]?.k||'esquemas-v1';if(!o)o=doc()?.st;

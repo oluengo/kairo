@@ -40,7 +40,7 @@ Tests (Python, with Chrome and `poppler-utils`):
 
 ```
 pip install playwright
-for t in tests/version.py tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py tests/materiales.py tests/cajas.py; do python3 $t; done
+for t in tests/version.py tests/flujo.py tests/pdf.py tests/pestanas.py tests/edicion.py tests/materiales.py tests/cajas.py tests/borrar.py; do python3 $t; done
 ```
 
 After changing `kairo.js`, run `python3 tests/version.py --pon`.

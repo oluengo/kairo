@@ -83,7 +83,7 @@ header #pdf{background:var(--ac);color:var(--on);font-weight:600;width:56px;marg
 <div id="zoom" class="fl ic"><button id="zo" aria-label="Alejar">−</button><button id="fit" aria-label="Ver hoja entera o ampliada"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zi" aria-label="Acercar">+</button></div></div>
 <style>
 aside{position:relative;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line)}
-#hint{display:flex;gap:8px;align-items:center;padding:6px 10px 0 14px;font-size:14px;flex:none}#hint span{flex:1}#hint button{background:var(--ac);color:var(--on);min-height:40px}
+#hint{display:flex;gap:8px;align-items:center;padding:6px 10px 0 14px;font-size:14px;flex:none}#hint span{flex:1}#hint button{background:var(--ac);color:var(--on);min-height:40px}#hint #delw{background:var(--zone);color:light-dark(#c4242f,#ff8f94)}
 #own{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 14px 0;flex:none;font-size:14px}#own>*{flex:none}#own button{min-height:40px}#own [aria-pressed=true]{background:var(--ac);color:var(--on)}
 #quick{display:flex;gap:4px;align-items:center;padding:6px 10px 0 14px;flex:none}#quick b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 #quick button{padding:0 11px;font-size:14px;flex:none;display:flex;align-items:center;gap:8px}#quick i{width:14px;height:14px;border-radius:50%}
@@ -132,7 +132,7 @@ aside>*{grid-column:1}#modes{grid-column:2;grid-row:1/-1;display:flex;flex-direc
 #modes button{min-height:56px;border-radius:12px;font-size:12px}#modes button:hover{background:var(--zone)}#modes [aria-pressed=true]{background:var(--soft)}#modes [data-m=file]{display:none}
 #modes #fold{display:grid;margin-top:auto;min-height:44px}.fold #fold svg{transform:rotate(180deg)}
 #sheet,.min #sheet{--pt:14px;display:flex;position:static;max-height:none;border-radius:0;box-shadow:none;grid-row:4}.fold #sheet,.fold.min #sheet{display:none}#grab{display:none}
-#hint{grid-row:1;padding-block:10px 0}#own{grid-row:2;padding-block:10px 0;flex-wrap:wrap}#quick{grid-row:3}#quick:not(.ej){display:none}#quick.ej{padding:12px 16px 0;flex-wrap:wrap}#quick.ej b{flex:1 0 auto;font-size:14px}#quick.ej button{min-height:38px;font-size:13px;padding:0 10px}
+#hint{grid-row:1;padding-block:10px 0}body:not(.fold) #hint:has(#delw:not([hidden])){flex-wrap:wrap}body:not(.fold) #hint:has(#delw:not([hidden])) span{flex:1 0 100%}#own{grid-row:2;padding-block:10px 0;flex-wrap:wrap}#quick{grid-row:3}#quick:not(.ej){display:none}#quick.ej{padding:12px 16px 0;flex-wrap:wrap}#quick.ej b{flex:1 0 auto;font-size:14px}#quick.ej button{min-height:38px;font-size:13px;padding:0 10px}
 .fold #hint,.fold #quick,.fold #quick.ej,.fold #own{position:absolute;right:calc(100% + 12px);top:12px;display:flex;flex-wrap:nowrap;background:var(--bg);border-radius:14px;padding:6px 8px 6px 14px;white-space:nowrap;box-shadow:0 3px 14px #10183030;max-width:60vw}.fold #own{top:72px}.fold #hint[hidden],.fold #quick[hidden],.fold #own[hidden]{display:none}.fold #hint:not([hidden])~#quick{top:72px}
 #cats{display:none}#find{display:grid;gap:8px;margin:calc(-1*var(--pt)) -16px 0;padding:12px 16px 12px;position:sticky;top:calc(-1*var(--pt));background:var(--bg);z-index:1}#find>*{min-height:40px;font-size:14px;padding:0 10px}
 .g{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.g button{min-height:84px;padding:6px 3px;font-size:12px}.g svg{width:48px;height:42px}
@@ -144,7 +144,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:4px 20px;padding:0 1
 @media(min-width:900px) and (max-width:1120px) and (min-height:521px){#menus svg{display:none}#menus button{padding:0 8px}#shsel{max-width:180px}}
 </style>
 <aside>
-<div id="hint" hidden><span id="msg" role="status"></span><button id="done">Terminar</button></div>
+<div id="hint" hidden><span id="msg" role="status"></span><button id="delw" hidden>Borrar este cable</button><button id="done">Terminar</button></div>
 <div id="own" hidden></div><div id="quick" hidden></div>
 <div id="modes"><button data-m="sym"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>Símbolos</button><button data-m="wire"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5v12h5"/></svg>Cable</button><button data-m="link"><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="2"/><circle cx="19" cy="16" r="2"/><path d="M5 14c0-9 14-9 14 0"/></svg>Puente</button><button data-m="prop"><svg viewBox="0 0 24 24"><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Editar</button><button data-m="meta"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18M12 13v6"/></svg>Cajetín</button><button data-m="file"><svg viewBox="0 0 24 24"><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Archivo</button><button id="fold" aria-label="Plegar panel"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
 <div id="sheet"><div id="grab"><b id="ttl"></b><button id="shut">Listo</button></div>
@@ -166,7 +166,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:4px 20px;padding:0 1
 <p>El ejemplo y las plantillas son orientativos. Un técnico competente debe revisar el diseño antes de montarlo.</p></section><nav class="ft"><a href="https://github.com/oluengo/kairo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Código en GitHub</a><a href="https://github.com/oluengo/kairo/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a><a href="https://github.com/oluengo/kairo/issues/new" target="_blank" rel="noopener">Avisar de un fallo</a><a href="https://oluengo.github.io/" target="_blank" rel="noopener">Más apps</a></nav></div>
 </div></aside>
 <footer class="ft"><b>kairo</b><a href="https://github.com/oluengo/kairo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Código en GitHub</a><a href="https://github.com/oluengo/kairo/blob/main/LICENSE" target="_blank" rel="noopener">Licencia MIT</a><a href="https://github.com/oluengo/kairo/issues/new" target="_blank" rel="noopener">Avisar de un fallo</a><a href="https://oluengo.github.io/" target="_blank" rel="noopener">Más apps</a></footer>
-<script src="kairo.js?v=67dc0318b1"></script>
+<script src="kairo.js?v=6b43bd4956"></script>
 <script src="lib/fuente.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/svg2pdf.umd.min.js"></script>
