@@ -9,6 +9,9 @@ with navegador(accept_downloads=True) as (c, url), tempfile.TemporaryDirectory()
     g = c.new_page(); g.goto(url)
     comprobar(g.title() == "kairo · Editor de esquemas eléctricos", f"título: {g.title()}")
     comprobar(g.locator("#cv text").count() > 50, "abre el ejemplo")
+    g.select_option("#lang", "en")
+    comprobar("Revision no." in g.text_content("#mf") and "Review" in g.text_content("#menus"), "en inglés, la revisión del plano no se confunde con el menú")
+    g.select_option("#lang", "es")
     comprobar(g.evaluate("document.fonts.load('16px Inter').then(f=>f.length)") == 1, "la letra Inter sale del repo")
 
     # dibujar: dos símbolos y un cable entre ellos

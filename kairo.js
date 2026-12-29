@@ -45,6 +45,7 @@ Object.assign(CA,{"Lista de materiales": "Llista de materials", "Lista de materi
 Object.assign(EN,{"Lista de materiales": "Bill of materials", "Lista de materiales (CSV)": "Bill of materials (CSV)", "Materiales": "Materials", "Cantidad": "Quantity", "Tipo": "Type", "Descripción": "Description", "Referencia": "Part no.", "Referencia (materiales)": "Part no. (materials)", "Contactor": "Contactor", "No hay materiales en el esquema.": "There are no materials in the schematic."});
 Object.assign(CA,{"Recuadro": "Requadre", "Añadir recuadro": "Afegeix un requadre", "Título (opcional)": "Títol (opcional)", "Ancho (mm)": "Amplada (mm)", "Alto (mm)": "Alçada (mm)", "Según el texto": "Segons el text", "Muy grande": "Molt gran", "Arrastra una esquina para cambiar el tamaño.": "Arrossega una cantonada per canviar la mida.", "Arrastra de esquina a esquina, o toca para colocar": "Arrossega de cantonada a cantonada, o toca per col·locar"});
 Object.assign(EN,{"Recuadro": "Box", "Añadir recuadro": "Add box", "Título (opcional)": "Title (optional)", "Ancho (mm)": "Width (mm)", "Alto (mm)": "Height (mm)", "Según el texto": "Fits the text", "Muy grande": "Very large", "Arrastra una esquina para cambiar el tamaño.": "Drag a corner to change the size.", "Arrastra de esquina a esquina, o toca para colocar": "Drag from corner to corner, or tap to place"});
+CA['Nº de revisión']='Núm. de revisió';EN['Nº de revisión']='Revision no.';
 const fixed=[];{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(n.data.trim()&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#lang'))fixed.push([n,n.data.trim()])}
 const aria=[...document.querySelectorAll('[aria-label]')].map(e=>[e,e.getAttribute('aria-label')]);
 /* --- símbolos: coordenadas en mm, origen en el primer borne --- */
@@ -123,7 +124,7 @@ nota:{n:'Nota',g:'Textos y líneas',p:'Nota',h:'<path d="M0 0H18V9L14 13H0ZM18 9
 rec:{n:'Recuadro',g:'Textos y líneas',p:'',h:'<path d="M0 0H18V12H0Z"/>',pins:[],b:[0,0,18,12]},
 txt:{n:'Texto',g:'Textos y líneas',p:'Texto',h:'',pins:[],b:[0,-3,14,1]}
 };
-const MF=[['empresa','Empresa'],['maniobra','Maniobra'],['proyecto','Proyecto / máquina'],['cliente','Cliente'],['autor','Autor'],['revisado','Revisado por'],['fecha','Fecha','date'],['anio','Año'],['potencia','Tensión de potencia'],['mando','Tensión de mando'],['plano','Nº de plano'],['rev','Revisión']];
+const MF=[['empresa','Empresa'],['maniobra','Maniobra'],['proyecto','Proyecto / máquina'],['cliente','Cliente'],['autor','Autor'],['revisado','Revisado por'],['fecha','Fecha','date'],['anio','Año'],['potencia','Tensión de potencia'],['mando','Tensión de mando'],['plano','Nº de plano'],['rev','Nº de revisión']];
 let st,cur=0,sel=null,mode='sym',tool=null,wire=null,grp=new Set(),multi=false,mq=null,pv=-1,own=null,np=null,ln=null,un=[],re=[],view={x:0,y:0,w:297,h:210},uid=1;
 const id=()=>'e'+(uid++),sh=()=>st.sheets[cur],rot=(p,x,y)=>{const r=(p.r||0)/90;return r==1?[-y,x]:r==2?[-x,-y]:r==3?[y,-x]:[x,y]};
 const pins=p=>sy(p).pins.map((q,i)=>{const[a,b]=rot(p,q[0],q[1]);return[p.x+a,p.y+b,p.n?.[i]??q[2]]});
